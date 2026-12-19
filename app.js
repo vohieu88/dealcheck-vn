@@ -1355,7 +1355,7 @@
       const active = state.historyFilter === filter.key;
       const dot = filter.tone ? '<span class="dot dot-' + filter.tone + '" aria-hidden="true"></span>' : '';
       const count = filter.key === 'all' ? state.history.length : counts[filter.key];
-      return '<button type="button" class="filter-pill' + (active ? ' is-active' : '') + '" data-filter="' + filter.key + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+      return '<button type="button" class="filter-pill' + (active ? ' is-active' : '') + '" data-filter="' + filter.key + '" aria-pressed="' + (active ? 'true' : 'false') + '" aria-label="' + filter.label + ': ' + count + ' deal">' +
         dot + filter.label + '<span class="count">' + count + '</span></button>';
     }).join('');
 
