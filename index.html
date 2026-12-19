@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DealCheck VN — Kiểm tra deal lỗi giá Shopee bằng giá thị trường thật, không scrape, không bịa giá. Soạn bài Facebook sạch link và bình luận affiliate riêng.">
+  <meta name="theme-color" content="#f4f1e9">
+  <title>DealCheck VN — Kiểm tra deal lỗi giá Shopee</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2313221c'/%3E%3Cpath d='M15 14h19l17 17-20 20-16-16Z' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='24' r='3' fill='%23f25a2b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#kiem-tra">Bỏ qua đến phần kiểm tra deal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="DealCheck VN — về đầu trang">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><path d="m9 13 2.2 2.2L15.5 11"/></svg>
+        </span>
+        <span class="brand-text">DealCheck <span>VN</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="#kiem-tra">Kiểm tra</a>
+        <a href="#soan-bai">Soạn bài</a>
+        <a href="#lich-su">Lịch sử <span class="nav-count" id="navHistoryCount">0</span></a>
+      </nav>
+
+      <div class="header-pill" aria-label="Ứng dụng không thu thập giá tự động">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        Không scrape dữ liệu
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow">Công cụ kiểm tra giá cho affiliate deal hunter</p>
+        <h1 id="heroTitle">Đừng tin giá gạch ngang.<br><span class="hero-highlight">Kiểm tra giá thật.</span></h1>
+        <p class="hero-sub">Shopee hay thổi giá gạch ngang để mức giảm trông đậm hơn thực tế. Nhập giá sale và một nguồn thị trường ngoài Shopee để biết deal có thật sự đáng đăng hay không.</p>
+        <div class="hero-points" aria-label="Cam kết của DealCheck VN">
+          <span class="hero-point">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            Không scrape Shopee
+          </span>
+          <span class="hero-point">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Bạn tự nhập mọi con số
+          </span>
+          <span class="hero-point">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+            Bài đăng sạch link
+          </span>
+        </div>
+      </div>
+
+      <aside class="verdict-legend" aria-label="Thang phân loại verdict">
+        <div class="legend-head">
+          <span class="legend-kicker">Thang verdict</span>
+          <span class="legend-note">Tính theo giá thị trường</span>
+        </div>
+        <div class="legend-row legend-row--true">
+          <span class="legend-badge">Lỗi giá thật</span>
+          <strong>≥ 40%</strong>
+          <small>Giảm thật đủ sâu, đáng đăng ngay</small>
+        </div>
+        <div class="legend-row legend-row--normal">
+          <span class="legend-badge">Giảm thường</span>
+          <strong>10–39%</strong>
+          <small>Đáng cân nhắc, không phải lỗi giá</small>
+        </div>
+        <div class="legend-row legend-row--bad">
+          <span class="legend-badge">Không phải deal</span>
+          <strong>&lt; 10%</strong>
+          <small>Hoặc giá sale cao hơn giá thị trường</small>
+        </div>
+        <div class="legend-foot">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>Giảm thật = (Giá thị trường − Giá sale) ÷ Giá thị trường</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="demo-strip container" aria-label="Dữ liệu demo">
+      <div class="demo-strip-label">
+        <span class="demo-chip">Dữ liệu demo</span>
+        <span>Thử nhanh 3 tình huống có sẵn — giá minh họa, không phải báo giá trực tiếp.</span>
+      </div>
+      <div class="demo-buttons" id="demoButtons">
+        <button type="button" class="demo-btn" data-demo-id="demo-1"><span class="dot dot-true" aria-hidden="true"></span>Demo 1 · Lỗi giá thật</button>
+        <button type="button" class="demo-btn" data-demo-id="demo-2"><span class="dot dot-normal" aria-hidden="true"></span>Demo 2 · Giảm thường</button>
+        <button type="button" class="demo-btn" data-demo-id="demo-3"><span class="dot dot-bad" aria-hidden="true"></span>Demo 3 · Không phải deal</button>
+      </div>
+    </section>
+
+    <section class="workspace container" id="kiem-tra" aria-label="Kiểm tra deal Shopee">
+      <div class="panel form-panel" id="formPanel">
+        <div class="panel-head">
+          <div class="step-row">
+            <span class="step-num" aria-hidden="true">01</span>
+            <div>
+              <h2>Nhập thông tin deal</h2>
+              <p>Giá thị trường là mốc để tính mức giảm thật — không phải giá gạch ngang của Shopee.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="context-banner" id="contextBanner" hidden>
+          <span id="contextBannerText"></span>
+          <button type="button" class="link-btn" id="contextBannerAction">Tạo kiểm tra mới</button>
+        </div>
+
+        <form id="dealForm" novalidate autocomplete="off">
+          <div class="form-grid">
+            <div class="field field--full">
+              <label for="shopeeUrl">Link Shopee <span class="label-alt">/ link affiliate của bạn</span></label>
+              <div class="input-wrap input-wrap--url">
+                <input id="shopeeUrl" name="shopeeUrl" type="url" inputmode="url" placeholder="https://shopee.vn/... hoặc https://shp.ee/..." spellcheck="false" aria-describedby="shopeeUrlHelp err-shopeeUrl">
+              </div>
+              <p class="field-help" id="shopeeUrlHelp">Link này chỉ nằm ở bình luận đầu tiên, không xuất hiện trong bài viết.</p>
+              <p class="field-error" id="err-shopeeUrl"></p>
+            </div>
+
+            <div class="field field--full">
+              <label for="productName">Tên sản phẩm</label>
+              <div class="input-wrap">
+                <input id="productName" name="productName" type="text" maxlength="140" placeholder="VD: Tai nghe Bluetooth chống ồn X1 Pro" aria-describedby="err-productName">
+              </div>
+              <p class="field-error" id="err-productName"></p>
+            </div>
+
+            <div class="field">
+              <label for="salePrice">Giá sale hiện tại</label>
+              <div class="input-wrap input-wrap--suffix">
+                <input id="salePrice" name="salePrice" type="text" inputmode="numeric" placeholder="VD: 1.690.000" data-currency aria-describedby="err-salePrice">
+                <span class="input-suffix" aria-hidden="true">đ</span>
+              </div>
+              <p class="field-error" id="err-salePrice"></p>
+            </div>
+
+            <div class="field">
+              <label for="strikePrice">Giá gạch ngang Shopee</label>
+              <div class="input-wrap input-wrap--suffix">
+                <input id="strikePrice" name="strikePrice" type="text" inputmode="numeric" placeholder="VD: 2.490.000" data-currency aria-describedby="strikePriceHelp err-strikePrice">
+                <span class="input-suffix" aria-hidden="true">đ</span>
+              </div>
+              <p class="field-help" id="strikePriceHelp">Chỉ dùng để đối chiếu, không dùng tính verdict.</p>
+              <p class="field-error" id="err-strikePrice"></p>
+            </div>
+
+            <div class="field">
+              <label for="marketPrice">Giá thị trường</label>
+              <div class="input-wrap input-wrap--suffix">
+                <input id="marketPrice" name="marketPrice" type="text" inputmode="numeric" placeholder="VD: 2.990.000" data-currency aria-describedby="marketPriceHelp err-marketPrice">
+                <span class="input-suffix" aria-hidden="true">đ</span>
+              </div>
+              <p class="field-help" id="marketPriceHelp">Giá tại nơi bán khác, ngoài Shopee.</p>
+              <p class="field-error" id="err-marketPrice"></p>
+            </div>
+
+            <div class="field">
+              <label for="unitsSold">Lượt bán <span class="optional">Không bắt buộc</span></label>
+              <div class="input-wrap">
+                <input id="unitsSold" name="unitsSold" type="text" inputmode="numeric" placeholder="VD: 128" data-currency aria-describedby="err-unitsSold">
+              </div>
+              <p class="field-error" id="err-unitsSold"></p>
+            </div>
+
+            <div class="field field--full">
+              <label for="marketSourceUrl">Link nguồn giá thị trường</label>
+              <div class="input-wrap input-wrap--url">
+                <input id="marketSourceUrl" name="marketSourceUrl" type="url" inputmode="url" placeholder="https://cellphones.com.vn/... (ngoài Shopee)" spellcheck="false" aria-describedby="sourceHelper">
+              </div>
+              <p class="field-help" id="sourceHelper">Dùng link từ trang bán lẻ ngoài Shopee. Thiếu link vẫn tính được nhưng sẽ có cảnh báo.</p>
+            </div>
+          </div>
+
+          <div class="form-message" id="formMessage" role="alert" hidden></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+              <span id="submitLabel">Lưu vào lịch sử</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="newCheckBtn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Tạo kiểm tra mới
+            </button>
+          </div>
+
+          <p class="form-footnote">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>Dữ liệu chỉ lưu trong trình duyệt của bạn (localStorage). App không gửi giá hay link đi đâu.</span>
+          </p>
+        </form>
+      </div>
+
+      <aside class="panel result-panel" id="ket-qua" aria-label="Kết quả kiểm tra">
+        <div id="resultContent" aria-live="polite"></div>
+      </aside>
+    </section>
+
+    <section class="composer-section container" id="soan-bai" aria-labelledby="composerTitle">
+      <div class="section-heading">
+        <div class="step-row">
+          <span class="step-num" aria-hidden="true">03</span>
+          <div>
+            <h2 id="composerTitle">Soạn bài đăng Facebook</h2>
+            <p>Bài viết sạch link. Link affiliate nằm riêng ở bình luận đầu tiên để bài đăng gọn gàng, dễ đọc.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="golden-card" id="goldenCard" role="status" aria-live="polite">
+        <div class="golden-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M5.6 5.6 7 7M3 12h2M19 12h2M17 7l1.4-1.4"/><path d="M8 17a4 4 0 0 1 8 0"/><path d="M3 17h18M6 21h12"/></svg>
+        </div>
+        <div class="golden-copy">
+          <p class="eyebrow">Gợi ý giờ đăng</p>
+          <h3 id="goldenTitle">Đang xem giờ đăng bài…</h3>
+          <p id="goldenDetail">DealCheck VN sẽ gợi ý khung giờ phù hợp theo giờ trên máy của bạn.</p>
+        </div>
+        <div class="golden-time">
+          <span>Giờ máy</span>
+          <strong id="goldenClock">--:--</strong>
+          <small>Khung gợi ý: 11:30–13:00 &amp; 20:00–22:30</small>
+        </div>
+      </div>
+
+      <div class="composer-alert" id="composerAlert" hidden></div>
+
+      <div class="composer-grid">
+        <article class="compose-card">
+          <div class="compose-head">
+            <div>
+              <span class="compose-kicker">Bài viết</span>
+              <h3>Nội dung đăng bài</h3>
+            </div>
+            <span class="compose-badge compose-badge--safe">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+              Không chứa link
+            </span>
+          </div>
+          <div class="compose-text is-empty" id="postText" tabindex="0" role="textbox" aria-readonly="true" aria-label="Nội dung bài viết Facebook, không chứa link"></div>
+          <div class="compose-foot">
+            <span class="compose-meta" id="postMeta">Chưa có nội dung</span>
+            <button type="button" class="btn btn-copy" id="copyPostBtn" data-label="Sao chép bài viết" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Sao chép bài viết</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="compose-card compose-card--comment">
+          <div class="compose-head">
+            <div>
+              <span class="compose-kicker">Bình luận đầu tiên</span>
+              <h3>Nội dung ghim bên dưới</h3>
+            </div>
+            <span class="compose-badge compose-badge--link">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></svg>
+              Chứa link affiliate
+            </span>
+          </div>
+          <div class="compose-text is-empty" id="commentText" tabindex="0" role="textbox" aria-readonly="true" aria-label="Nội dung bình luận đầu tiên, chứa link affiliate"></div>
+          <div class="compose-foot">
+            <span class="compose-meta" id="commentMeta">Chưa có link affiliate</span>
+            <button type="button" class="btn btn-copy" id="copyCommentBtn" data-label="Sao chép bình luận" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Sao chép bình luận</span>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <p class="composer-note">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span>Mẹo: đăng bài trước, rồi dán bình luận đầu tiên ngay khi bài vừa lên sóng. Không chèn link vào bài viết.</span>
+      </p>
+    </section>
+
+    <section class="history-section container" id="lich-su" aria-labelledby="historyTitle">
+      <div class="section-heading section-heading--split">
+        <div class="step-row">
+          <span class="step-num" aria-hidden="true">04</span>
+          <div>
+            <h2 id="historyTitle">Lịch sử kiểm tra <span class="count-pill" id="historyCount">0</span></h2>
+            <p>Lưu trên trình duyệt này. Bấm “Kiểm tra lại” để cập nhật giá và xem deal thay đổi thế nào.</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline" id="restoreDemoBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>
+          Khôi phục 3 deal demo
+        </button>
+      </div>
+
+      <div class="history-toolbar">
+        <div class="filter-pills" id="historyFilters" role="group" aria-label="Lọc lịch sử theo verdict"></div>
+        <span class="storage-notice" id="storageNotice" hidden>Trình duyệt đang chặn localStorage — lịch sử sẽ mất khi tải lại trang.</span>
+      </div>
+
+      <div class="history-grid" id="historyGrid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><path d="m9 13 2.2 2.2L15.5 11"/></svg>
+        </span>
+        <span class="brand-text">DealCheck <span>VN</span></span>
+      </div>
+      <div class="footer-rule">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <p><strong>Nguyên tắc:</strong> Không scrape Shopee, không đọc giá tự động, không bịa giá. Mọi giá đều do bạn tự nhập và đối chiếu từ nguồn ngoài Shopee.</p>
+      </div>
+      <div class="footer-meta">
+        <span>DealCheck VN © <span id="year">2026</span> · Kiểm tra giá thật trước khi đăng deal.</span>
+        <span>Built with Fireworks Nexus</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
