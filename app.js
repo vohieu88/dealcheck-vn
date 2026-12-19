@@ -13,6 +13,15 @@
 
   const STORAGE_KEY = 'dealcheck-vn:history:v1';
   const SEED_KEY = 'dealcheck-vn:demo-seeded:v1';
+  const EXPORT_APP = 'DealCheck VN';
+  const EXPORT_VERSION = 1;
+
+  const CHECKLIST_ITEMS = Object.freeze([
+    Object.freeze({ key: 'variantMatch', label: 'Biến thể / cấu hình khớp', shortLabel: 'Biến thể khớp' }),
+    Object.freeze({ key: 'shippingChecked', label: 'Đã kiểm tra phí ship', shortLabel: 'Phí ship' }),
+    Object.freeze({ key: 'voucherChecked', label: 'Đã kiểm tra điều kiện voucher', shortLabel: 'Voucher' }),
+    Object.freeze({ key: 'sourceDateChecked', label: 'Đã kiểm tra ngày của nguồn giá', shortLabel: 'Ngày nguồn' })
+  ]);
 
   const VERDICT_META = Object.freeze({
     'true-deal': {
@@ -123,7 +132,10 @@
     box: '<path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
     shieldCheck: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
     receipt: '<path d="M4 3h16v18l-3-2-3 2-2-2-2 2-3-2-3 2V3Z"/><path d="M8 8h8M8 12h5"/>',
-    history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>'
+    history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+    circle: '<circle cx="12" cy="12" r="8"/>',
+    download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+    upload: '<path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/>'
   });
 
   function icon(name, size) {
@@ -626,6 +638,425 @@
   }
 
   /* ------------------------------------------------------------------------
+     Verification checklist + ready-to-post gating
+     ------------------------------------------------------------------------ */
+
+  function defaultChecklist() {
+    const checklist = {};
+    CHECKLIST_ITEMS.forEach(function (item) {
+      checklist[item.key] = false;
+    });
+    return checklist;
+  }
+
+  function sanitizeChecklist(raw) {
+    const checklist = defaultChecklist();
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      CHECKLIST_ITEMS.forEach(function (item) {
+        checklist[item.key] = Boolean(raw[item.key]);
+      });
+    }
+    return checklist;
+  }
+
+  function validateChecklist(raw) {
+    if (raw === undefined || raw === null) {
+      return { ok: true, value: defaultChecklist() };
+    }
+    if (typeof raw !== 'object' || Array.isArray(raw)) {
+      return { ok: false, error: '"checklist" phải là object gồm 4 mục true/false.' };
+    }
+    const checklist = defaultChecklist();
+    for (let i = 0; i < CHECKLIST_ITEMS.length; i += 1) {
+      const key = CHECKLIST_ITEMS[i].key;
+      if (raw[key] === undefined) {
+        continue;
+      }
+      if (typeof raw[key] !== 'boolean') {
+        return { ok: false, error: '"checklist.' + key + '" phải là true hoặc false.' };
+      }
+      checklist[key] = raw[key];
+    }
+    return { ok: true, value: checklist };
+  }
+
+  function getChecklistCount(checklist) {
+    const safe = sanitizeChecklist(checklist);
+    return CHECKLIST_ITEMS.reduce(function (total, item) {
+      return total + (safe[item.key] ? 1 : 0);
+    }, 0);
+  }
+
+  function isChecklistComplete(checklist) {
+    return getChecklistCount(checklist) === CHECKLIST_ITEMS.length;
+  }
+
+  function getRemainingChecklist(checklist) {
+    const safe = sanitizeChecklist(checklist);
+    return CHECKLIST_ITEMS.filter(function (item) {
+      return !safe[item.key];
+    });
+  }
+
+  function getReadyState(checklist, options) {
+    const settings = options || {};
+    const safe = sanitizeChecklist(checklist);
+    const remaining = getRemainingChecklist(safe);
+    const complete = remaining.length === 0;
+    const hasEvaluation = Boolean(settings.hasEvaluation);
+    const hasExisting = Boolean(settings.hasExisting);
+    const dirty = Boolean(settings.dirty);
+    const persistedReady = Boolean(settings.persistedReady);
+    const isReady = complete && hasEvaluation && hasExisting && persistedReady && !dirty;
+
+    let status;
+    if (!complete) {
+      status = 'missing-items';
+    } else if (!hasEvaluation) {
+      status = 'no-deal';
+    } else if (isReady) {
+      status = 'ready';
+    } else if (persistedReady && hasExisting && dirty) {
+      status = 'needs-save';
+    } else {
+      status = 'can-mark';
+    }
+
+    let buttonMode = 'mark';
+    if (status === 'ready') {
+      buttonMode = 'unmark';
+    } else if (status === 'needs-save') {
+      buttonMode = 'save-and-mark';
+    }
+
+    return {
+      status: status,
+      complete: complete,
+      remaining: remaining,
+      checkedCount: getChecklistCount(safe),
+      isReady: isReady,
+      canMarkReady: complete && hasEvaluation,
+      buttonMode: buttonMode
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+     JSON export/import + merge
+     ------------------------------------------------------------------------ */
+
+  function isPlainObject(value) {
+    return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function isPositiveFiniteNumber(value) {
+    return typeof value === 'number' && Number.isFinite(value) && value > 0;
+  }
+
+  function validateImportEntry(raw, index, now) {
+    const timestamp = typeof now === 'number' ? now : Date.now();
+    if (!isPlainObject(raw)) {
+      return { ok: false, error: 'mỗi deal phải là một object.' };
+    }
+
+    const productName = typeof raw.productName === 'string'
+      ? raw.productName.replace(/\s+/g, ' ').trim()
+      : '';
+    if (!productName) {
+      return { ok: false, error: 'thiếu hoặc sai kiểu "productName" (tên sản phẩm).' };
+    }
+    if (typeof raw.shopeeUrl !== 'string' || !parseHttpUrl(raw.shopeeUrl)) {
+      return { ok: false, error: '"shopeeUrl" phải là URL http(s) hợp lệ.' };
+    }
+    if (!isPositiveFiniteNumber(raw.salePrice)) {
+      return { ok: false, error: '"salePrice" phải là số lớn hơn 0.' };
+    }
+    if (!isPositiveFiniteNumber(raw.strikePrice)) {
+      return { ok: false, error: '"strikePrice" phải là số lớn hơn 0.' };
+    }
+    if (!isPositiveFiniteNumber(raw.marketPrice)) {
+      return { ok: false, error: '"marketPrice" phải là số lớn hơn 0.' };
+    }
+
+    let marketSourceUrl = '';
+    if (raw.marketSourceUrl !== undefined && raw.marketSourceUrl !== null) {
+      if (typeof raw.marketSourceUrl !== 'string') {
+        return { ok: false, error: '"marketSourceUrl" phải là chuỗi.' };
+      }
+      marketSourceUrl = raw.marketSourceUrl.trim();
+    }
+
+    let unitsSold = 0;
+    if (raw.unitsSold !== undefined && raw.unitsSold !== null) {
+      if (typeof raw.unitsSold !== 'number' || !Number.isFinite(raw.unitsSold) || !Number.isInteger(raw.unitsSold) || raw.unitsSold < 0) {
+        return { ok: false, error: '"unitsSold" phải là số nguyên không âm.' };
+      }
+      unitsSold = raw.unitsSold;
+    }
+
+    let isDemo = false;
+    if (raw.isDemo !== undefined) {
+      if (typeof raw.isDemo !== 'boolean') {
+        return { ok: false, error: '"isDemo" phải là true hoặc false.' };
+      }
+      isDemo = raw.isDemo;
+    }
+
+    const checklistResult = validateChecklist(raw.checklist);
+    if (!checklistResult.ok) {
+      return { ok: false, error: checklistResult.error };
+    }
+    const checklist = checklistResult.value;
+
+    let readyToPost = false;
+    if (raw.readyToPost !== undefined) {
+      if (typeof raw.readyToPost !== 'boolean') {
+        return { ok: false, error: '"readyToPost" phải là true hoặc false.' };
+      }
+      readyToPost = raw.readyToPost;
+    }
+    readyToPost = readyToPost && isChecklistComplete(checklist);
+
+    let id = '';
+    if (raw.id !== undefined && raw.id !== null) {
+      if (typeof raw.id !== 'string') {
+        return { ok: false, error: '"id" phải là chuỗi.' };
+      }
+      id = raw.id.trim();
+    }
+    if (!id) {
+      id = createId();
+    }
+
+    let createdAt = timestamp;
+    if (raw.createdAt !== undefined) {
+      if (!isPositiveFiniteNumber(raw.createdAt)) {
+        return { ok: false, error: '"createdAt" phải là timestamp hợp lệ.' };
+      }
+      createdAt = raw.createdAt;
+    }
+
+    let updatedAt = createdAt;
+    if (raw.updatedAt !== undefined) {
+      if (!isPositiveFiniteNumber(raw.updatedAt)) {
+        return { ok: false, error: '"updatedAt" phải là timestamp hợp lệ.' };
+      }
+      updatedAt = raw.updatedAt;
+    }
+
+    let checkCount = 1;
+    if (raw.checkCount !== undefined) {
+      if (typeof raw.checkCount !== 'number' || !Number.isFinite(raw.checkCount) || !Number.isInteger(raw.checkCount) || raw.checkCount < 1) {
+        return { ok: false, error: '"checkCount" phải là số nguyên lớn hơn hoặc bằng 1.' };
+      }
+      checkCount = raw.checkCount;
+    }
+
+    let lastCheck = null;
+    if (raw.lastCheck !== undefined && raw.lastCheck !== null) {
+      if (!isPlainObject(raw.lastCheck)) {
+        return { ok: false, error: '"lastCheck" phải là object hoặc null.' };
+      }
+      if (typeof raw.lastCheck.trueDiscount !== 'number' || !Number.isFinite(raw.lastCheck.trueDiscount)) {
+        return { ok: false, error: '"lastCheck.trueDiscount" phải là số.' };
+      }
+      if (!raw.lastCheck.verdictKey || !VERDICT_META[raw.lastCheck.verdictKey]) {
+        return { ok: false, error: '"lastCheck.verdictKey" không hợp lệ.' };
+      }
+      lastCheck = {
+        salePrice: typeof raw.lastCheck.salePrice === 'number' && Number.isFinite(raw.lastCheck.salePrice) ? raw.lastCheck.salePrice : 0,
+        marketPrice: typeof raw.lastCheck.marketPrice === 'number' && Number.isFinite(raw.lastCheck.marketPrice) ? raw.lastCheck.marketPrice : 0,
+        strikePrice: typeof raw.lastCheck.strikePrice === 'number' && Number.isFinite(raw.lastCheck.strikePrice) ? raw.lastCheck.strikePrice : 0,
+        trueDiscount: raw.lastCheck.trueDiscount,
+        verdictKey: raw.lastCheck.verdictKey,
+        checkedAt: typeof raw.lastCheck.checkedAt === 'number' && Number.isFinite(raw.lastCheck.checkedAt) ? raw.lastCheck.checkedAt : updatedAt
+      };
+    }
+
+    return {
+      ok: true,
+      entry: {
+        id: id,
+        isDemo: isDemo,
+        productName: productName,
+        shopeeUrl: raw.shopeeUrl.trim(),
+        salePrice: raw.salePrice,
+        strikePrice: raw.strikePrice,
+        marketPrice: raw.marketPrice,
+        marketSourceUrl: marketSourceUrl,
+        unitsSold: unitsSold,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        checkCount: checkCount,
+        lastCheck: lastCheck,
+        checklist: checklist,
+        readyToPost: readyToPost
+      }
+    };
+  }
+
+  function parseImportJson(text, now) {
+    const timestamp = typeof now === 'number' ? now : Date.now();
+    if (typeof text !== 'string' || !text.trim()) {
+      return { ok: false, error: 'File rỗng hoặc không đọc được nội dung.' };
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (error) {
+      return { ok: false, error: 'File không phải JSON hợp lệ. Hãy chọn file .json được xuất từ DealCheck VN.' };
+    }
+
+    let rawEntries;
+    if (Array.isArray(parsed)) {
+      rawEntries = parsed;
+    } else if (isPlainObject(parsed) && Array.isArray(parsed.entries)) {
+      if (parsed.version !== undefined) {
+        if (typeof parsed.version !== 'number' || !Number.isInteger(parsed.version) || parsed.version < 1) {
+          return { ok: false, error: 'Phiên bản file JSON không hợp lệ.' };
+        }
+        if (parsed.version > EXPORT_VERSION) {
+          return { ok: false, error: 'File được tạo bởi phiên bản mới hơn (' + parsed.version + '). Hãy cập nhật DealCheck VN trước khi nhập.' };
+        }
+      }
+      rawEntries = parsed.entries;
+    } else {
+      return { ok: false, error: 'File không đúng định dạng: cần một mảng deal hoặc object có trường "entries".' };
+    }
+
+    const entries = [];
+    for (let index = 0; index < rawEntries.length; index += 1) {
+      const result = validateImportEntry(rawEntries[index], index, timestamp);
+      if (!result.ok) {
+        return { ok: false, error: 'File không hợp lệ: deal #' + (index + 1) + ' — ' + result.error };
+      }
+      entries.push(result.entry);
+    }
+
+    return { ok: true, entries: entries, rawCount: rawEntries.length };
+  }
+
+  function entrySignature(entry) {
+    const checklist = sanitizeChecklist(entry && entry.checklist);
+    return JSON.stringify([
+      String((entry && entry.productName) || '').replace(/\s+/g, ' ').trim(),
+      String((entry && entry.shopeeUrl) || '').trim(),
+      Number(entry && entry.salePrice) || 0,
+      Number(entry && entry.strikePrice) || 0,
+      Number(entry && entry.marketPrice) || 0,
+      String((entry && entry.marketSourceUrl) || '').trim(),
+      Math.max(0, Math.round(Number(entry && entry.unitsSold) || 0)),
+      Boolean(entry && entry.isDemo),
+      CHECKLIST_ITEMS.map(function (item) { return Boolean(checklist[item.key]); })
+    ]);
+  }
+
+  function toExportEntry(entry) {
+    const checklist = sanitizeChecklist(entry && entry.checklist);
+    const createdAt = Number(entry && entry.createdAt) || Date.now();
+    const updatedAt = Number(entry && entry.updatedAt) || createdAt;
+    let lastCheck = null;
+    if (entry && isPlainObject(entry.lastCheck) && typeof entry.lastCheck.trueDiscount === 'number' && VERDICT_META[entry.lastCheck.verdictKey]) {
+      lastCheck = {
+        salePrice: Number(entry.lastCheck.salePrice) || 0,
+        marketPrice: Number(entry.lastCheck.marketPrice) || 0,
+        strikePrice: Number(entry.lastCheck.strikePrice) || 0,
+        trueDiscount: entry.lastCheck.trueDiscount,
+        verdictKey: entry.lastCheck.verdictKey,
+        checkedAt: Number(entry.lastCheck.checkedAt) || updatedAt
+      };
+    }
+    return {
+      id: String((entry && entry.id) || createId()),
+      isDemo: Boolean(entry && entry.isDemo),
+      productName: String((entry && entry.productName) || ''),
+      shopeeUrl: String((entry && entry.shopeeUrl) || ''),
+      salePrice: Number(entry && entry.salePrice) || 0,
+      strikePrice: Number(entry && entry.strikePrice) || 0,
+      marketPrice: Number(entry && entry.marketPrice) || 0,
+      marketSourceUrl: String((entry && entry.marketSourceUrl) || ''),
+      unitsSold: Math.max(0, Math.round(Number(entry && entry.unitsSold) || 0)),
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      checkCount: Math.max(1, Math.round(Number(entry && entry.checkCount) || 1)),
+      lastCheck: lastCheck,
+      checklist: checklist,
+      readyToPost: Boolean(entry && entry.readyToPost) && isChecklistComplete(checklist)
+    };
+  }
+
+  function buildExportPayload(history, now) {
+    const timestamp = typeof now === 'number' ? now : Date.now();
+    return {
+      app: EXPORT_APP,
+      version: EXPORT_VERSION,
+      exportedAt: new Date(timestamp).toISOString(),
+      entries: (Array.isArray(history) ? history : []).map(toExportEntry)
+    };
+  }
+
+  function exportFileName(now) {
+    const date = now instanceof Date ? now : new Date(typeof now === 'number' ? now : Date.now());
+    return 'dealcheck-vn-history-' + date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate()) + '.json';
+  }
+
+  function copyEntry(entry) {
+    return Object.assign({}, entry, {
+      checklist: sanitizeChecklist(entry && entry.checklist),
+      lastCheck: entry && entry.lastCheck ? Object.assign({}, entry.lastCheck) : null
+    });
+  }
+
+  function mergeImportedHistory(existingHistory, importedEntries) {
+    const merged = (Array.isArray(existingHistory) ? existingHistory : []).map(copyEntry);
+    const signatureToIndex = new Map();
+    const usedIds = new Set();
+
+    merged.forEach(function (entry, index) {
+      usedIds.add(entry.id);
+      const signature = entrySignature(entry);
+      if (!signatureToIndex.has(signature)) {
+        signatureToIndex.set(signature, index);
+      }
+    });
+
+    let added = 0;
+    let duplicates = 0;
+
+    (Array.isArray(importedEntries) ? importedEntries : []).forEach(function (rawImported) {
+      const imported = copyEntry(rawImported);
+      imported.checklist = sanitizeChecklist(imported.checklist);
+      imported.readyToPost = Boolean(imported.readyToPost) && isChecklistComplete(imported.checklist);
+      const signature = entrySignature(imported);
+
+      if (signatureToIndex.has(signature)) {
+        const existingIndex = signatureToIndex.get(signature);
+        if (imported.readyToPost && isChecklistComplete(merged[existingIndex].checklist)) {
+          merged[existingIndex].readyToPost = true;
+        }
+        duplicates += 1;
+        return;
+      }
+
+      if (!imported.id || usedIds.has(imported.id)) {
+        do {
+          imported.id = createId();
+        } while (usedIds.has(imported.id));
+      }
+      usedIds.add(imported.id);
+      merged.push(imported);
+      signatureToIndex.set(signature, merged.length - 1);
+      added += 1;
+    });
+
+    merged.sort(function (a, b) {
+      return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+    });
+
+    return { history: merged, added: added, duplicates: duplicates };
+  }
+
+  /* ------------------------------------------------------------------------
      Storage + data normalization
      ------------------------------------------------------------------------ */
 
@@ -657,6 +1088,7 @@
     }
     const createdAt = Number(raw.createdAt) || Date.now();
     const updatedAt = Number(raw.updatedAt) || createdAt;
+    const checklist = sanitizeChecklist(raw.checklist);
     return {
       id: String(raw.id),
       isDemo: Boolean(raw.isDemo),
@@ -670,7 +1102,9 @@
       createdAt: createdAt,
       updatedAt: updatedAt,
       checkCount: Math.max(1, Math.round(toNumber(raw.checkCount)) || 1),
-      lastCheck: raw.lastCheck && typeof raw.lastCheck === 'object' ? raw.lastCheck : null
+      lastCheck: raw.lastCheck && typeof raw.lastCheck === 'object' ? raw.lastCheck : null,
+      checklist: checklist,
+      readyToPost: Boolean(raw.readyToPost) && isChecklistComplete(checklist)
     };
   }
 
@@ -706,7 +1140,9 @@
         createdAt: timestamp,
         updatedAt: timestamp,
         checkCount: 1,
-        lastCheck: null
+        lastCheck: null,
+        checklist: defaultChecklist(),
+        readyToPost: false
       };
     });
   }
@@ -759,9 +1195,12 @@
     showErrors: false,
     composerPost: '',
     composerComment: '',
+    checklist: defaultChecklist(),
+    readyToPost: false,
     storageOk: true,
     goldenTimer: null,
-    toastTimer: null
+    toastTimer: null,
+    importFeedbackTimer: null
   };
 
   let dom = {};
@@ -778,7 +1217,10 @@
       'resultContent', 'goldenCard', 'goldenTitle', 'goldenDetail', 'goldenClock',
       'composerAlert', 'postText', 'postMeta', 'copyPostBtn',
       'commentText', 'commentMeta', 'copyCommentBtn',
+      'checklistCard', 'checklistProgress', 'checklistGrid', 'readyBar', 'readyStatus',
+      'readyBtn', 'readyBtnLabel',
       'historyCount', 'restoreDemoBtn', 'historyFilters', 'storageNotice',
+      'exportBtn', 'importBtn', 'importFileInput', 'importFeedback',
       'historyGrid', 'toastRegion', 'year'
     ];
     dom = {};
@@ -811,6 +1253,15 @@
 
   function isDirty(data) {
     return !state.loadedSnapshot || serializeData(data) !== state.loadedSnapshot;
+  }
+
+  function getEditingEntry() {
+    if (!state.editingId) {
+      return null;
+    }
+    return state.history.find(function (entry) {
+      return entry.id === state.editingId;
+    }) || null;
   }
 
   function persistHistory() {
@@ -1179,6 +1630,132 @@
     }
   }
 
+  function renderChecklist(data, evaluation) {
+    const existing = getEditingEntry();
+    const checklist = sanitizeChecklist(state.checklist);
+
+    dom.checklistGrid.querySelectorAll('input[data-check-key]').forEach(function (input) {
+      input.checked = Boolean(checklist[input.dataset.checkKey]);
+    });
+
+    const ready = getReadyState(checklist, {
+      hasEvaluation: Boolean(evaluation),
+      hasExisting: Boolean(existing),
+      dirty: isDirty(data),
+      persistedReady: Boolean(state.readyToPost)
+    });
+
+    dom.checklistProgress.textContent = ready.checkedCount + '/' + CHECKLIST_ITEMS.length;
+    dom.checklistProgress.className = 'checklist-progress' + (ready.complete ? ' is-complete' : (ready.checkedCount > 0 ? ' is-partial' : ''));
+    dom.checklistProgress.setAttribute('aria-label', 'Đã xác minh ' + ready.checkedCount + ' trên ' + CHECKLIST_ITEMS.length + ' mục');
+    dom.checklistCard.classList.toggle('is-ready', ready.isReady);
+    dom.readyBar.dataset.state = ready.status;
+    dom.readyBtn.disabled = !ready.canMarkReady;
+    dom.readyBtn.classList.toggle('is-ready', ready.buttonMode === 'unmark');
+    dom.readyBtn.setAttribute('aria-pressed', ready.buttonMode === 'unmark' ? 'true' : 'false');
+
+    if (ready.status === 'missing-items') {
+      const missing = ready.remaining.map(function (item) { return item.label; }).join(' · ');
+      dom.readyStatus.className = 'ready-copy is-waiting';
+      dom.readyStatus.innerHTML = '<strong>Chưa thể đánh dấu sẵn sàng đăng.</strong><span>Còn thiếu ' + ready.remaining.length + ' mục: ' + escapeHtml(missing) + '.</span>';
+      dom.readyBtnLabel.textContent = 'Đánh dấu sẵn sàng đăng';
+    } else if (ready.status === 'no-deal') {
+      dom.readyStatus.className = 'ready-copy is-blocked';
+      dom.readyStatus.innerHTML = '<strong>Chưa có deal để đánh dấu sẵn sàng đăng.</strong><span>Nhập giá sale và giá thị trường trước khi xác minh.</span>';
+      dom.readyBtnLabel.textContent = 'Đánh dấu sẵn sàng đăng';
+    } else if (ready.status === 'ready') {
+      dom.readyStatus.className = 'ready-copy is-ready';
+      dom.readyStatus.innerHTML = '<strong>Sẵn sàng đăng.</strong><span>Checklist đủ 4/4 và deal đã được đánh dấu sẵn sàng trong lịch sử.</span>';
+      dom.readyBtnLabel.textContent = 'Bỏ đánh dấu sẵn sàng';
+    } else if (ready.status === 'needs-save') {
+      dom.readyStatus.className = 'ready-copy is-waiting';
+      dom.readyStatus.innerHTML = '<strong>Deal đã được sửa.</strong><span>Checklist đủ 4/4 — lưu thay đổi và đánh dấu sẵn sàng đăng lại cho phiên bản mới.</span>';
+      dom.readyBtnLabel.textContent = 'Lưu & đánh dấu sẵn sàng';
+    } else {
+      dom.readyStatus.className = 'ready-copy';
+      dom.readyStatus.innerHTML = '<strong>Đã đủ 4/4 xác minh.</strong><span>Bấm nút để đánh dấu deal sẵn sàng đăng' + (existing ? '.' : ' (deal sẽ được lưu vào lịch sử).') + '</span>';
+      dom.readyBtnLabel.textContent = 'Đánh dấu sẵn sàng đăng';
+    }
+  }
+
+  function handleChecklistChange(event) {
+    const input = event.target.closest('input[data-check-key]');
+    if (!input) {
+      return;
+    }
+    const wasReady = Boolean(state.readyToPost);
+    state.checklist = sanitizeChecklist(state.checklist);
+    state.checklist[input.dataset.checkKey] = input.checked;
+    const complete = isChecklistComplete(state.checklist);
+    const existing = getEditingEntry();
+
+    if (existing) {
+      existing.checklist = sanitizeChecklist(state.checklist);
+      if (!complete) {
+        existing.readyToPost = false;
+      }
+      state.readyToPost = Boolean(existing.readyToPost) && complete;
+      persistHistory();
+    } else if (!complete) {
+      state.readyToPost = false;
+    }
+
+    renderAll();
+
+    if (wasReady && !state.readyToPost && !complete) {
+      showToast('Đã bỏ trạng thái sẵn sàng đăng vì checklist chưa đủ 4/4.', { duration: 3200 });
+    }
+  }
+
+  function handleReadyClick() {
+    const data = readForm();
+    const evaluation = evaluateDeal(data.salePrice, data.marketPrice, data.strikePrice);
+    const complete = isChecklistComplete(state.checklist);
+    if (!complete || !evaluation) {
+      return;
+    }
+
+    const existing = getEditingEntry();
+    const dirty = isDirty(data);
+
+    if (state.readyToPost && existing && complete && !dirty) {
+      existing.readyToPost = false;
+      existing.checklist = sanitizeChecklist(state.checklist);
+      state.readyToPost = false;
+      persistHistory();
+      renderAll();
+      showToast('Đã bỏ đánh dấu sẵn sàng đăng.', { duration: 2400 });
+      return;
+    }
+
+    if (!existing || dirty) {
+      const errors = validateData(data);
+      if (Object.keys(errors).length > 0) {
+        state.showErrors = true;
+        renderFieldErrors(errors);
+        const firstField = FIELD_ORDER.find(function (field) { return Boolean(errors[field.key]); });
+        if (firstField) {
+          dom[firstField.inputId].focus();
+        }
+        scrollToForm(false);
+        showToast('Cần hoàn tất thông tin hợp lệ trước khi đánh dấu sẵn sàng đăng.', { duration: 3400 });
+        return;
+      }
+      state.showErrors = false;
+      renderFieldErrors({});
+      saveCurrent(data, { readyToPost: true, silent: true });
+      showToast('Đã lưu và đánh dấu deal sẵn sàng đăng.', { duration: 2800 });
+      return;
+    }
+
+    existing.readyToPost = true;
+    existing.checklist = sanitizeChecklist(state.checklist);
+    state.readyToPost = true;
+    persistHistory();
+    renderAll();
+    showToast('Đã đánh dấu deal sẵn sàng đăng.', { duration: 2600 });
+  }
+
   async function copyToClipboard(text) {
     if (!text) {
       return false;
@@ -1304,6 +1881,19 @@
     const warningHtml = warnings.length > 0
       ? '<div class="history-warning">' + icon('alert', 13) + '<span>' + warnings.length + ' cảnh báo cần xem lại</span></div>'
       : '';
+    const checklist = sanitizeChecklist(entry.checklist);
+    const checklistCount = getChecklistCount(checklist);
+    const checklistComplete = checklistCount === CHECKLIST_ITEMS.length;
+    const readyToPost = Boolean(entry.readyToPost) && checklistComplete;
+    const checklistHtml = '<div class="history-checklist' + (checklistComplete ? ' is-complete' : '') + '" aria-label="Checklist xác minh: ' + checklistCount + ' trên ' + CHECKLIST_ITEMS.length + ' mục">' +
+      '<div class="history-checklist-head"><span>Xác minh checklist</span><strong>' + checklistCount + '/' + CHECKLIST_ITEMS.length + (readyToPost ? ' · Sẵn sàng đăng' : '') + '</strong></div>' +
+      '<div class="history-check-items">' +
+        CHECKLIST_ITEMS.map(function (item) {
+          const done = Boolean(checklist[item.key]);
+          return '<span class="history-check' + (done ? ' is-done' : '') + '">' + icon(done ? 'check' : 'circle', 11) + ' ' + escapeHtml(item.shortLabel) + '</span>';
+        }).join('') +
+      '</div>' +
+    '</div>';
     const safeName = entry.productName || 'Sản phẩm chưa đặt tên';
     const shortName = truncate(safeName, 52);
 
@@ -1312,6 +1902,7 @@
         '<div class="history-tags">' +
           '<span class="verdict-badge verdict-badge--' + evaluation.tone + '">' + icon(meta.icon, 12) + ' ' + meta.label + '</span>' +
           (entry.isDemo ? '<span class="demo-chip">Dữ liệu demo</span>' : '') +
+          (readyToPost ? '<span class="ready-chip">' + icon('shieldCheck', 11) + ' Sẵn sàng đăng</span>' : '') +
         '</div>' +
         '<button type="button" class="icon-btn" data-action="delete" data-id="' + escapeHtml(entry.id) + '" aria-label="Xóa ' + escapeHtml(shortName) + ' khỏi lịch sử" title="Xóa deal">' + icon('trash', 16) + '</button>' +
       '</div>' +
@@ -1325,6 +1916,7 @@
         '<span class="sep" aria-hidden="true">•</span>' +
         '<span>Thị trường <b>' + formatVnd(evaluation.marketPrice) + '</b></span>' +
       '</div>' +
+      checklistHtml +
       deltaHtml +
       '<div class="history-meta">' +
         '<span title="' + escapeHtml(formatExactDate(entry.updatedAt)) + '">' + icon('clock', 11) + ' ' + escapeHtml(relativeTime(entry.updatedAt)) + '</span>' +
@@ -1350,6 +1942,7 @@
 
     dom.historyCount.textContent = String(state.history.length);
     dom.navHistoryCount.textContent = String(state.history.length);
+    dom.exportBtn.disabled = state.history.length === 0;
 
     dom.historyFilters.innerHTML = HISTORY_FILTERS.map(function (filter) {
       const active = state.historyFilter === filter.key;
@@ -1399,6 +1992,7 @@
     updateSubmitState(formData);
     renderResult(formData, evaluation);
     renderComposer(formData, evaluation);
+    renderChecklist(formData, evaluation);
   }
 
   function renderAll() {
@@ -1429,6 +2023,8 @@
     state.loadSource = null;
     state.loadedSnapshot = null;
     state.showErrors = false;
+    state.checklist = defaultChecklist();
+    state.readyToPost = false;
     renderFieldErrors({});
     renderAll();
     if (settings.scroll !== false) {
@@ -1449,6 +2045,8 @@
     state.loadSource = 'demo';
     state.loadedSnapshot = serializeData(existing || demo);
     state.showErrors = false;
+    state.checklist = sanitizeChecklist(existing ? existing.checklist : demo.checklist);
+    state.readyToPost = Boolean(existing && existing.readyToPost);
     renderFieldErrors({});
     renderAll();
     if (settings.scroll !== false) {
@@ -1466,6 +2064,8 @@
     state.loadSource = 'history';
     state.loadedSnapshot = serializeData(entry);
     state.showErrors = false;
+    state.checklist = sanitizeChecklist(entry.checklist);
+    state.readyToPost = Boolean(entry.readyToPost);
     renderFieldErrors({});
     renderAll();
     scrollToForm(true);
@@ -1489,16 +2089,20 @@
     saveCurrent(data);
   }
 
-  function saveCurrent(data) {
+  function saveCurrent(data, options) {
+    const settings = options || {};
     const now = Date.now();
-    const existing = state.editingId
-      ? state.history.find(function (entry) { return entry.id === state.editingId; })
-      : null;
+    const existing = getEditingEntry();
     const demoContext = state.loadSource === 'demo';
+    const checklist = sanitizeChecklist(state.checklist);
+    const complete = isChecklistComplete(checklist);
+    const readyToPost = Boolean(settings.readyToPost) && complete;
     let entry;
     let wasUpdate = false;
+    let wasReady = false;
 
     if (existing) {
+      wasReady = Boolean(existing.readyToPost);
       const previousEvaluation = evaluateDeal(existing.salePrice, existing.marketPrice, existing.strikePrice);
       entry = {
         id: existing.id,
@@ -1520,7 +2124,9 @@
           trueDiscount: previousEvaluation.trueDiscount,
           verdictKey: previousEvaluation.verdictKey,
           checkedAt: existing.updatedAt
-        } : null
+        } : null,
+        checklist: checklist,
+        readyToPost: readyToPost
       };
       state.history = [entry].concat(state.history.filter(function (item) { return item.id !== entry.id; }));
       wasUpdate = true;
@@ -1539,7 +2145,9 @@
         createdAt: now,
         updatedAt: now,
         checkCount: 1,
-        lastCheck: null
+        lastCheck: null,
+        checklist: checklist,
+        readyToPost: readyToPost
       };
       state.history = [entry].concat(state.history.filter(function (item) { return item.id !== id; }));
     }
@@ -1547,17 +2155,24 @@
     state.editingId = entry.id;
     state.loadSource = demoContext ? 'demo' : 'history';
     state.loadedSnapshot = serializeData(data);
+    state.readyToPost = entry.readyToPost;
     state.historyFilter = 'all';
     const persisted = persistHistory();
     renderAll();
 
-    if (wasUpdate) {
+    if (settings.silent) {
+      return entry;
+    }
+    if (wasUpdate && wasReady && !readyToPost) {
+      showToast('Đã cập nhật kết quả — trạng thái sẵn sàng đăng đã được đặt lại để bạn xác minh lại.', { duration: 3600 });
+    } else if (wasUpdate) {
       showToast('Đã cập nhật kết quả kiểm tra trong lịch sử.', { duration: 2600 });
     } else if (persisted) {
       showToast('Đã lưu deal vào lịch sử kiểm tra.', { duration: 2600 });
     } else {
       showToast('Đã lưu tạm trong phiên này — trình duyệt đang chặn localStorage.', { duration: 3600 });
     }
+    return entry;
   }
 
   function deleteEntry(id) {
@@ -1572,6 +2187,7 @@
       state.editingId = null;
       state.loadSource = wasDemo ? 'demo' : null;
       state.loadedSnapshot = null;
+      state.readyToPost = false;
     }
 
     persistHistory();
@@ -1585,10 +2201,12 @@
         }
         const insertAt = Math.min(index, state.history.length);
         state.history.splice(insertAt, 0, removed);
-        if (state.editingId === null && serializeData(readForm()) === serializeData(removed)) {
+        const sameChecklist = JSON.stringify(sanitizeChecklist(state.checklist)) === JSON.stringify(sanitizeChecklist(removed.checklist));
+        if (state.editingId === null && serializeData(readForm()) === serializeData(removed) && sameChecklist) {
           state.editingId = removed.id;
           state.loadSource = state.loadSource === 'demo' ? 'demo' : 'history';
           state.loadedSnapshot = serializeData(removed);
+          state.readyToPost = Boolean(removed.readyToPost);
         }
         persistHistory();
         renderAll();
@@ -1603,9 +2221,104 @@
     const userEntries = state.history.filter(function (entry) { return !DEMO_IDS.has(entry.id); });
     state.history = demos.concat(userEntries);
     state.historyFilter = 'all';
+    if (state.editingId && DEMO_IDS.has(state.editingId)) {
+      state.checklist = defaultChecklist();
+      state.readyToPost = false;
+    }
     persistHistory();
     renderAll();
     showToast('Đã khôi phục 3 deal demo vào lịch sử.', { duration: 3000 });
+  }
+
+  /* ------------------------------------------------------------------------
+     Export/import UI
+     ------------------------------------------------------------------------ */
+
+  function showImportFeedback(message, type, autoHideMs) {
+    if (state.importFeedbackTimer) {
+      global.clearTimeout(state.importFeedbackTimer);
+      state.importFeedbackTimer = null;
+    }
+    dom.importFeedback.hidden = false;
+    dom.importFeedback.className = 'import-feedback' + (type === 'success' ? ' is-success' : '');
+    dom.importFeedback.setAttribute('role', type === 'success' ? 'status' : 'alert');
+    dom.importFeedback.textContent = message;
+    if (typeof autoHideMs === 'number' && autoHideMs > 0) {
+      state.importFeedbackTimer = global.setTimeout(function () {
+        dom.importFeedback.hidden = true;
+        dom.importFeedback.textContent = '';
+        state.importFeedbackTimer = null;
+      }, autoHideMs);
+    }
+  }
+
+  function handleExport() {
+    if (state.history.length === 0) {
+      showImportFeedback('Chưa có deal nào trong lịch sử để xuất.', 'error');
+      return;
+    }
+    const payload = buildExportPayload(state.history, Date.now());
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = global.URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = exportFileName(new Date());
+    anchor.style.display = 'none';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    global.setTimeout(function () {
+      global.URL.revokeObjectURL(url);
+    }, 1000);
+    showToast('Đã xuất ' + state.history.length + ' deal ra file JSON.', { duration: 2800 });
+  }
+
+  async function handleImportFile(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+
+    let text;
+    try {
+      text = await file.text();
+    } catch (error) {
+      const message = 'Không thể đọc file đã chọn. Hãy thử lại với file .json hợp lệ.';
+      showImportFeedback(message, 'error');
+      showToast(message, { duration: 3200 });
+      return;
+    }
+
+    const parsed = parseImportJson(text, Date.now());
+    if (!parsed.ok) {
+      showImportFeedback(parsed.error, 'error');
+      showToast('Không thể nhập file JSON — xem lỗi bên dưới.', { duration: 3000 });
+      return;
+    }
+
+    const merged = mergeImportedHistory(state.history, parsed.entries);
+    state.history = merged.history;
+    state.historyFilter = 'all';
+    const activeEntry = getEditingEntry();
+    if (activeEntry) {
+      state.checklist = sanitizeChecklist(activeEntry.checklist);
+      state.readyToPost = Boolean(activeEntry.readyToPost);
+    }
+    persistHistory();
+    renderAll();
+
+    let message;
+    if (parsed.entries.length === 0) {
+      message = 'File hợp lệ nhưng không có deal nào để nhập.';
+    } else if (merged.added === 0) {
+      message = 'Không có deal mới — ' + merged.duplicates + ' deal đã có trong lịch sử.';
+    } else {
+      message = 'Đã nhập ' + merged.added + ' deal mới' + (merged.duplicates > 0 ? ', bỏ qua ' + merged.duplicates + ' deal trùng' : '') + '.';
+    }
+    showImportFeedback(message, 'success', merged.added === 0 ? 4200 : 5200);
+    showToast(message, { duration: 3000 });
   }
 
   /* ------------------------------------------------------------------------
@@ -1744,6 +2457,15 @@
       handleCopy('comment');
     });
 
+    dom.checklistGrid.addEventListener('change', handleChecklistChange);
+    dom.readyBtn.addEventListener('click', handleReadyClick);
+
+    dom.exportBtn.addEventListener('click', handleExport);
+    dom.importBtn.addEventListener('click', function () {
+      dom.importFileInput.click();
+    });
+    dom.importFileInput.addEventListener('change', handleImportFile);
+
     dom.restoreDemoBtn.addEventListener('click', restoreDemos);
 
     dom.historyFilters.addEventListener('click', function (event) {
@@ -1813,9 +2535,12 @@
   const api = {
     STORAGE_KEY: STORAGE_KEY,
     SEED_KEY: SEED_KEY,
+    EXPORT_APP: EXPORT_APP,
+    EXPORT_VERSION: EXPORT_VERSION,
     DEMO_DEALS: DEMO_DEALS,
     VERDICT_META: VERDICT_META,
     GOLDEN_WINDOWS: GOLDEN_WINDOWS,
+    CHECKLIST_ITEMS: CHECKLIST_ITEMS,
     toNumber: toNumber,
     formatVndNumber: formatVndNumber,
     formatVnd: formatVnd,
@@ -1834,7 +2559,21 @@
     getDomain: getDomain,
     relativeTime: relativeTime,
     validateData: validateData,
-    serializeData: serializeData
+    serializeData: serializeData,
+    defaultChecklist: defaultChecklist,
+    sanitizeChecklist: sanitizeChecklist,
+    validateChecklist: validateChecklist,
+    getChecklistCount: getChecklistCount,
+    isChecklistComplete: isChecklistComplete,
+    getRemainingChecklist: getRemainingChecklist,
+    getReadyState: getReadyState,
+    validateImportEntry: validateImportEntry,
+    parseImportJson: parseImportJson,
+    entrySignature: entrySignature,
+    toExportEntry: toExportEntry,
+    buildExportPayload: buildExportPayload,
+    exportFileName: exportFileName,
+    mergeImportedHistory: mergeImportedHistory
   };
 
   if (typeof module !== 'undefined' && module.exports) {

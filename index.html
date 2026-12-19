@@ -232,6 +232,56 @@
 
       <div class="composer-alert" id="composerAlert" hidden></div>
 
+      <div class="checklist-card" id="checklistCard">
+        <div class="checklist-head">
+          <div>
+            <span class="compose-kicker">Xác minh trước khi đăng</span>
+            <h3>Checklist kiểm tra deal</h3>
+            <p>Đánh dấu đủ 4 mục để mở khóa trạng thái “Sẵn sàng đăng”.</p>
+          </div>
+          <span class="checklist-progress" id="checklistProgress" aria-label="Đã xác minh 0 trên 4 mục">0/4</span>
+        </div>
+
+        <div class="checklist-grid" id="checklistGrid" role="group" aria-label="Checklist xác minh deal">
+          <label class="check-item">
+            <input type="checkbox" data-check-key="variantMatch">
+            <span class="check-text">
+              <strong>Biến thể / cấu hình khớp</strong>
+              <small>Đúng dung lượng, màu, phiên bản so với nguồn giá.</small>
+            </span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check-key="shippingChecked">
+            <span class="check-text">
+              <strong>Đã kiểm tra phí ship</strong>
+              <small>Đã xem phí giao hàng thực tế cho địa chỉ của bạn.</small>
+            </span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check-key="voucherChecked">
+            <span class="check-text">
+              <strong>Đã kiểm tra điều kiện voucher</strong>
+              <small>Đã đọc điều kiện, hạn dùng và mức giảm tối đa.</small>
+            </span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check-key="sourceDateChecked">
+            <span class="check-text">
+              <strong>Đã kiểm tra ngày của nguồn giá</strong>
+              <small>Ngày niêm yết của nguồn thị trường vẫn còn hiệu lực.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="ready-bar" id="readyBar">
+          <div class="ready-copy" id="readyStatus" aria-live="polite"></div>
+          <button type="button" class="btn btn-ready" id="readyBtn" disabled aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span id="readyBtnLabel">Đánh dấu sẵn sàng đăng</span>
+          </button>
+        </div>
+      </div>
+
       <div class="composer-grid">
         <article class="compose-card">
           <div class="compose-head">
@@ -288,19 +338,32 @@
           <span class="step-num" aria-hidden="true">04</span>
           <div>
             <h2 id="historyTitle">Lịch sử kiểm tra <span class="count-pill" id="historyCount">0</span></h2>
-            <p>Lưu trên trình duyệt này. Bấm “Kiểm tra lại” để cập nhật giá và xem deal thay đổi thế nào.</p>
+            <p>Lưu trên trình duyệt này. Bấm “Kiểm tra lại” để cập nhật giá, hoặc xuất/nhập JSON để sao lưu và chuyển máy.</p>
           </div>
         </div>
-        <button type="button" class="btn btn-outline" id="restoreDemoBtn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>
-          Khôi phục 3 deal demo
-        </button>
+        <div class="history-head-actions">
+          <button type="button" class="btn btn-outline" id="exportBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Xuất JSON
+          </button>
+          <button type="button" class="btn btn-outline" id="importBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+            Nhập JSON
+          </button>
+          <input type="file" id="importFileInput" accept=".json,application/json" hidden>
+          <button type="button" class="btn btn-outline" id="restoreDemoBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>
+            Khôi phục 3 deal demo
+          </button>
+        </div>
       </div>
 
       <div class="history-toolbar">
         <div class="filter-pills" id="historyFilters" role="group" aria-label="Lọc lịch sử theo verdict"></div>
         <span class="storage-notice" id="storageNotice" hidden>Trình duyệt đang chặn localStorage — lịch sử sẽ mất khi tải lại trang.</span>
       </div>
+
+      <div class="import-feedback" id="importFeedback" role="alert" hidden></div>
 
       <div class="history-grid" id="historyGrid"></div>
     </section>

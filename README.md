@@ -79,7 +79,7 @@ Cảnh báo không thay thế việc người dùng tự kiểm tra biến thể
 ### 4. Lịch sử kiểm tra
 
 - Lưu trong `localStorage` trên chính trình duyệt của người dùng.
-- Mỗi thẻ lịch sử hiển thị verdict, mức giảm thật, tiền tiết kiệm, giá sale, giá thị trường, nguồn, thời gian và số cảnh báo.
+- Mỗi thẻ lịch sử hiển thị verdict, mức giảm thật, tiền tiết kiệm, giá sale, giá thị trường, nguồn, thời gian, số cảnh báo và trạng thái checklist xác minh.
 - **Kiểm tra lại:** nạp deal vào form, cho phép sửa giá và lưu kết quả mới. Thẻ lịch sử ghi nhận số lần kiểm tra và dòng thay đổi, ví dụ `Lần trước: Giảm thường · 20,1% → nay: Lỗi giá thật · 43,5%`.
 - **Xóa từng deal:** xóa ngay và có nút **Hoàn tác** trong toast.
 - **Lọc theo verdict:** Tất cả / Lỗi giá thật / Giảm thường / Không phải deal.
@@ -110,6 +110,63 @@ Ngay lần mở đầu tiên, app nạp sẵn 3 deal demo vào lịch sử và m
 Demo 3 cho thấy đúng cái bẫy của giá gạch ngang: Shopee gạch 890.000đ để trông như giảm 41,6%, nhưng so với giá thị trường 470.000đ thì người mua đang trả đắt hơn 50.000đ.
 
 Nút **“Khôi phục 3 deal demo”** đưa ba deal demo về trạng thái ban đầu mà vẫn giữ các deal người dùng tự lưu.
+
+### 7. Xuất / nhập lịch sử JSON
+
+- **Xuất JSON:** nút **“Xuất JSON”** tải toàn bộ lịch sử thành file `dealcheck-vn-history-YYYY-MM-DD.json`. File gồm `app`, `version`, `exportedAt` và mảng `entries`; mỗi entry có đủ giá, nguồn, lượt bán, lịch sử kiểm tra lại, `checklist`, `readyToPost` và cờ `isDemo`.
+- **Nhập JSON:** nút **“Nhập JSON”** đọc file `.json` cục bộ bằng File API (không upload lên mạng), chấp nhận cả object `{ "entries": [...] }` lẫn mảng entry thô.
+- **Validate từng entry:** bắt buộc có tên sản phẩm, link Shopee/affiliate `http(s)` hợp lệ, `salePrice`, `strikePrice`, `marketPrice` là số dương; kiểm tra kiểu của `unitsSold`, `isDemo`, `checklist`, `readyToPost`, `checkCount`, `lastCheck`. Nếu một entry sai, toàn bộ file bị từ chối và thông báo lỗi chỉ rõ `deal #N` cùng tên trường sai.
+- **Báo lỗi rõ ràng:** file rỗng, JSON lỗi cú pháp, sai cấu trúc gốc, phiên bản file mới hơn hoặc entry không hợp lệ đều hiển thị hộp lỗi màu đỏ ngay trên lịch sử, không làm thay đổi dữ liệu hiện có.
+- **Merge không nhân đôi:** entry nhập vào được so khớp theo nội dung thực (sản phẩm, link, các mức giá, nguồn, lượt bán, checklist, cờ demo), không phụ thuộc `id`. Entry trùng bị bỏ qua kể cả khi khác `id`; nhập lại cùng một file nhiều lần không tạo thêm bản ghi. Nếu trùng `id` nhưng nội dung khác, entry mới được cấp `id` mới để không ghi đè dữ liệu cũ.
+- **Giữ nhãn demo:** entry có `"isDemo": true` sau khi nhập vẫn mang nhãn **“Dữ liệu demo”** trên thẻ lịch sử.
+- **An toàn dữ liệu:** `readyToPost: true` nhưng checklist chưa đủ 4 mục sẽ bị hạ về `false` khi nhập.
+
+Ví dụ cấu trúc file xuất (rút gọn các trường thời gian và lịch sử kiểm tra lại):
+
+```json
+{
+  "app": "DealCheck VN",
+  "version": 1,
+  "exportedAt": "2026-12-19T08:30:00.000Z",
+  "entries": [
+    {
+      "id": "demo-1",
+      "isDemo": true,
+      "productName": "Tai nghe Bluetooth chống ồn X1 Pro",
+      "shopeeUrl": "https://shopee.vn/...",
+      "salePrice": 1690000,
+      "strikePrice": 2490000,
+      "marketPrice": 2990000,
+      "marketSourceUrl": "https://www.thegioididong.com/...",
+      "unitsSold": 128,
+      "checklist": {
+        "variantMatch": true,
+        "shippingChecked": true,
+        "voucherChecked": false,
+        "sourceDateChecked": false
+      },
+      "readyToPost": false
+    }
+  ]
+}
+```
+
+### 8. Checklist xác minh và trạng thái “Sẵn sàng đăng”
+
+Trong phần **Soạn bài đăng Facebook** có checklist 4 mục cho từng deal:
+
+1. **Biến thể / cấu hình khớp** — đúng dung lượng, màu, phiên bản so với nguồn giá.
+2. **Đã kiểm tra phí ship** — đã xem phí giao hàng thực tế.
+3. **Đã kiểm tra điều kiện voucher** — đã đọc điều kiện, hạn dùng và mức giảm tối đa.
+4. **Đã kiểm tra ngày của nguồn giá** — ngày niêm yết của nguồn thị trường vẫn còn hiệu lực.
+
+- **Lưu cùng lịch sử:** trạng thái 4 checkbox và cờ `readyToPost` được lưu trong từng entry của `localStorage`. Với deal đã có trong lịch sử, tích/bỏ tích được lưu ngay; với deal mới, checklist được lưu khi bấm lưu hoặc đánh dấu sẵn sàng.
+- **Hiển thị trên thẻ lịch sử:** mỗi thẻ có khối “Xác minh checklist” dạng 2×2, tiến độ `x/4` và chip **“Sẵn sàng đăng”** khi deal đã được đánh dấu.
+- **Khóa nút đánh dấu:** nút **“Đánh dấu sẵn sàng đăng”** bị vô hiệu hóa cho đến khi cả 4 mục được tích và deal có đủ giá sale + giá thị trường để tính verdict. Khi còn thiếu, giao diện liệt kê đúng tên các mục còn lại.
+- **Không thể ready khi checklist chưa đủ:** bỏ tích bất kỳ mục nào sẽ tự động hạ `readyToPost` về `false` và gỡ chip “Sẵn sàng đăng”; dữ liệu nhập từ file cũng bị kiểm tra tương tự.
+- **Deal mới:** bấm đánh dấu sẵn sàng sẽ tự lưu deal vào lịch sử nếu form hợp lệ; nếu form còn thiếu thông tin, app báo lỗi và đưa về đúng ô cần bổ sung.
+- **Kiểm tra lại giá:** khi sửa giá của một deal đã đánh dấu và lưu cập nhật, trạng thái sẵn sàng được đặt lại để người dùng xác minh lại; nút chuyển thành **“Lưu & đánh dấu sẵn sàng”** cho phiên bản mới.
+- Việc soạn và sao chép nội dung Facebook vẫn hoạt động như trước; **“Sẵn sàng đăng”** là bước xác nhận riêng trong composer, không thay thế cảnh báo verdict.
 
 ---
 
@@ -144,6 +201,9 @@ Bộ test kiểm tra:
 - Bài viết Facebook không chứa URL, bình luận đầu tiên chứa link affiliate
 - Gợi ý giờ vàng theo các mốc thời gian
 - Validate form và URL
+- Checklist 4 mục, tiến độ `x/4`, danh sách mục còn thiếu và gating “Sẵn sàng đăng”
+- Xuất JSON, roundtrip xuất → nhập, validate file/entry lỗi và thông báo lỗi theo `deal #N`
+- Merge không nhân đôi theo nội dung, xử lý trùng `id`, giữ cờ `isDemo` và trạng thái checklist
 
 ---
 
@@ -164,6 +224,8 @@ Bộ test kiểm tra:
 
 - Lịch sử được lưu cục bộ trong trình duyệt với khóa `dealcheck-vn:history:v1`.
 - Cờ đã nạp demo: `dealcheck-vn:demo-seeded:v1`.
+- Mỗi entry lưu thêm `checklist` (4 boolean) và `readyToPost`; entry cũ chưa có checklist sẽ mặc định 4 mục đều `false`.
+- File JSON xuất ra được tạo hoàn toàn phía trình duyệt; file nhập vào được đọc cục bộ, không gửi lên máy chủ.
 - Không có analytics, cookie theo dõi, tài khoản hay máy chủ.
 - Xóa từng deal bằng nút thùng rác trên thẻ lịch sử; xóa toàn bộ bằng cách xóa dữ liệu trang trong trình duyệt.
 
@@ -175,9 +237,9 @@ Bộ test kiểm tra:
 dealcheck-vn/
 ├── index.html        # Bố cục trang, semantic HTML, tiếng Việt
 ├── styles.css        # Giao diện responsive, không phụ thuộc ngoài
-├── app.js            # Logic thuần + DOM + localStorage + composer
+├── app.js            # Logic thuần + DOM + localStorage + composer + checklist + JSON
 ├── tests/
-│   └── verify.js     # 33 kiểm tra logic bằng Node.js
+│   └── verify.js     # 60 kiểm tra logic bằng Node.js
 └── README.md
 ```
 
@@ -187,11 +249,13 @@ Toàn bộ biểu tượng là SVG nội tuyến. Không dùng font ngoài, ản
 
 ## Kiểm thử đã thực hiện
 
-- `node tests/verify.js`: **33/33 kiểm tra PASS**.
+- `node tests/verify.js`: **60/60 kiểm tra PASS**.
 - Mở `index.html` trực tiếp bằng Chrome headless (giao diện desktop 1440px và mobile 390px):
   - Không có lỗi console, exception hay log lỗi.
-  - Không tràn ngang trên mobile (`scrollWidth = 390`).
-  - Đã thao tác thử: chuyển 3 demo, tạo deal mới, cảnh báo thiếu nguồn + giá tham chiếu cao bất thường, lưu lịch sử, kiểm tra lại và cập nhật giá, xóa + hoàn tác, khôi phục demo, lọc verdict, validate form, tải lại trang và kiểm tra `localStorage`.
+  - Không có request mạng ngoài; không tràn ngang trên mobile 390px (`scrollWidth = 390`).
+  - Đã thao tác thử: chuyển 3 demo, tạo deal mới, cảnh báo nguồn/giá, lưu lịch sử, kiểm tra lại và cập nhật giá, xóa + hoàn tác, khôi phục demo, lọc verdict, validate form, tải lại trang và kiểm tra `localStorage`.
+  - Checklist: tích 3/4 vẫn khóa nút và chỉ đúng mục còn thiếu; đủ 4/4 mới đánh dấu được; bỏ tích tự gỡ “Sẵn sàng đăng”; trạng thái và chip trên thẻ lịch sử tồn tại sau khi tải lại trang.
+  - JSON: tải file xuất thật qua trình duyệt, kiểm tra tên file và nội dung; nhập lại file xuất không thêm duplicate; nhập file lỗi cú pháp/file có entry sai hiển thị lỗi rõ ràng; nhập entry demo mới giữ nhãn “Dữ liệu demo”; nhập cùng file lần hai không nhân đôi.
 
 ---
 
@@ -199,8 +263,11 @@ Toàn bộ biểu tượng là SVG nội tuyến. Không dùng font ngoài, ản
 
 - [ ] Tách riêng trường “Link sản phẩm” và “Link affiliate” để linh hoạt hơn khi đối chiếu.
 - [ ] Lưu chuỗi biến động giá qua nhiều lần kiểm tra lại và vẽ sparkline nhỏ trên thẻ lịch sử.
-- [ ] Checklist xác minh nhanh: biến thể, dung lượng, phí ship, mã giảm giá, hoàn tiền.
-- [ ] Xuất/nhập lịch sử dạng JSON để sao lưu hoặc chuyển máy.
+- [x] Checklist xác minh nhanh: biến thể / cấu hình, phí ship, điều kiện voucher, ngày nguồn giá.
+- [x] Xuất/nhập lịch sử dạng JSON để sao lưu hoặc chuyển máy, có validate và chống nhân đôi.
+- [ ] Tùy chỉnh mục checklist và lưu mẫu checklist theo ngành hàng.
+- [ ] Nhắc xác minh lại tự động khi nguồn giá quá cũ hoặc giá sale thay đổi.
+- [ ] Màn hình xem trước xung đột khi nhập file (giữ bản hiện tại hay dùng bản nhập).
 - [ ] Tùy chỉnh ngưỡng verdict và khung giờ vàng theo thói quen từng người.
 - [ ] Thêm mẫu giọng văn bài đăng (review thật, cảnh báo, deal nhanh) nhưng vẫn giữ nguyên tắc bài viết sạch link.
 - [ ] PWA/offline để cài lên màn hình chính.
