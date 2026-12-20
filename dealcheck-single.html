@@ -1,0 +1,6372 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DealCheck VN — Tính giá cuối cùng sau phí ship và voucher, kiểm tra deal lỗi giá Shopee bằng giá thị trường thật, không scrape, không bịa giá. Soạn bài Facebook sạch link và bình luận affiliate riêng.">
+  <meta name="theme-color" content="#f4f1e9">
+  <title>DealCheck VN — Kiểm tra deal lỗi giá Shopee</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2313221c'/%3E%3Cpath d='M15 14h19l17 17-20 20-16-16Z' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='24' r='3' fill='%23f25a2b'/%3E%3C/svg%3E">
+    <style>
+    /* DealCheck VN single-file build — generated from styles.css. */
+/* ==========================================================================
+   DealCheck VN — Kiểm tra deal lỗi giá Shopee
+   Plain CSS, no build step, no external assets.
+   ========================================================================== */
+
+:root {
+  --bg: #f4f1e9;
+  --surface: #fffdf9;
+  --surface-strong: #ffffff;
+  --surface-2: #f8f5ef;
+  --ink: #13221c;
+  --ink-2: #2d3c36;
+  --muted: #68756f;
+  --muted-2: #8e9993;
+  --line: #e4dfd4;
+  --line-strong: #d4cec1;
+  --accent: #f25a2b;
+  --accent-dark: #d44417;
+  --accent-soft: #fff0e8;
+  --green: #0d8a5b;
+  --green-dark: #087048;
+  --green-soft: #e8f7f0;
+  --amber: #c37c08;
+  --amber-dark: #8d5700;
+  --amber-soft: #fff3d8;
+  --rose: #c23a48;
+  --rose-dark: #9f2b38;
+  --rose-soft: #fdecef;
+  --shadow-sm: 0 1px 2px rgba(19, 34, 28, .05), 0 8px 24px rgba(19, 34, 28, .04);
+  --shadow-md: 0 2px 4px rgba(19, 34, 28, .04), 0 22px 52px rgba(19, 34, 28, .08);
+  --radius-lg: 26px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: hidden;
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 7% -2%, rgba(242, 90, 43, .11), transparent 27rem),
+    radial-gradient(circle at 96% 5%, rgba(13, 138, 91, .11), transparent 30rem),
+    radial-gradient(circle at 52% 100%, rgba(255, 184, 77, .09), transparent 34rem);
+  background-attachment: fixed;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+::selection {
+  color: var(--ink);
+  background: rgba(242, 90, 43, .22);
+}
+
+.container {
+  width: min(1220px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 200;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform .18s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   Header
+   -------------------------------------------------------------------------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  border-bottom: 1px solid rgba(212, 206, 193, .68);
+  background: rgba(244, 241, 233, .84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: 68px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 37px;
+  height: 37px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 6px 14px rgba(19, 34, 28, .18);
+}
+
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.brand-text > span {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  vertical-align: 2px;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.main-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background .16s ease, color .16s ease;
+}
+
+.main-nav a:hover {
+  background: rgba(255, 255, 255, .72);
+  color: var(--ink);
+}
+
+.nav-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(19, 34, 28, .08);
+  color: var(--ink-2);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.header-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid rgba(13, 138, 91, .17);
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(13, 138, 91, .16);
+}
+
+/* --------------------------------------------------------------------------
+   Hero
+   -------------------------------------------------------------------------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(350px, .86fr);
+  gap: 44px;
+  align-items: center;
+  padding-top: 42px;
+  padding-bottom: 26px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 14px;
+  color: var(--accent-dark);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .115em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.hero-copy > .eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(38px, 4.8vw, 61px);
+  font-weight: 800;
+  letter-spacing: -.05em;
+  line-height: 1.03;
+}
+
+.hero-highlight {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  color: var(--ink);
+}
+
+.hero-highlight::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  bottom: .04em;
+  left: -2px;
+  z-index: -1;
+  height: .28em;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(242, 90, 43, .36), rgba(255, 184, 77, .48));
+  transform: rotate(-1deg);
+}
+
+.hero-sub {
+  max-width: 660px;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.64;
+}
+
+.hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.hero-point {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 253, 249, .72);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hero-point svg {
+  color: var(--accent);
+}
+
+.verdict-legend {
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 24px;
+  background: linear-gradient(150deg, #162b22 0%, #0d1c17 100%);
+  color: #fff;
+  box-shadow: 0 24px 54px rgba(13, 28, 23, .24);
+}
+
+.verdict-legend::after {
+  content: "";
+  position: absolute;
+  top: -78px;
+  right: -68px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 90, 43, .34), transparent 68%);
+  pointer-events: none;
+}
+
+.legend-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+
+.legend-kicker {
+  color: #ffb58f;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.legend-note {
+  color: rgba(255, 255, 255, .52);
+  font-size: 11px;
+}
+
+.legend-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 12px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .055);
+}
+
+.legend-row strong {
+  justify-self: end;
+  font-size: 15px;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+
+.legend-row small {
+  grid-column: 1 / -1;
+  color: rgba(255, 255, 255, .58);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.legend-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.legend-row--true .legend-badge {
+  background: rgba(47, 211, 146, .16);
+  color: #80f2c4;
+}
+
+.legend-row--normal .legend-badge {
+  background: rgba(255, 188, 66, .16);
+  color: #ffd27f;
+}
+
+.legend-row--bad .legend-badge {
+  background: rgba(255, 105, 121, .16);
+  color: #ff9da6;
+}
+
+.legend-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(255, 255, 255, .09);
+  color: rgba(255, 255, 255, .6);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.legend-foot svg {
+  margin-top: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   Demo strip
+   -------------------------------------------------------------------------- */
+
+.demo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding: 11px 13px 11px 15px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(255, 253, 249, .78);
+  box-shadow: 0 4px 16px rgba(19, 34, 28, .035);
+}
+
+.demo-strip-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.demo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 3px 8px;
+  border: 1px dashed #e2a054;
+  border-radius: 999px;
+  background: #fff0dc;
+  color: #924600;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .075em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.demo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.demo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 37px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease, color .16s ease;
+}
+
+.demo-btn:hover {
+  border-color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.demo-btn.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.dot-true {
+  background: #1fbf83;
+}
+
+.dot-normal {
+  background: #f3a712;
+}
+
+.dot-bad {
+  background: #ef5b6b;
+}
+
+/* --------------------------------------------------------------------------
+   Workspace + panels
+   -------------------------------------------------------------------------- */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.07fr) minmax(0, .93fr);
+  gap: 20px;
+  align-items: start;
+  scroll-margin-top: 86px;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.form-panel {
+  padding: 26px;
+  scroll-margin-top: 86px;
+}
+
+.form-panel.is-pulsing {
+  animation: panelPulse .85s ease-out;
+}
+
+@keyframes panelPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(242, 90, 43, .32), var(--shadow-md);
+  }
+  100% {
+    box-shadow: 0 0 0 16px rgba(242, 90, 43, 0), var(--shadow-md);
+  }
+}
+
+.result-panel {
+  min-height: 600px;
+  padding: 26px;
+  background: linear-gradient(180deg, #fffdf9 0%, #fbf8f2 100%);
+}
+
+.panel-head {
+  margin-bottom: 17px;
+}
+
+.step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin-top: 2px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.step-num--sm {
+  width: 26px;
+  height: 26px;
+  margin-top: 0;
+  border-radius: 8px;
+  font-size: 10px;
+}
+
+.panel h2,
+.section-heading h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+
+.panel-head p,
+.section-heading p {
+  max-width: 650px;
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.context-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid #ffd1ba;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: #813615;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.context-banner--history {
+  border-color: #c9d9f5;
+  background: #eff4ff;
+  color: #2e4a7d;
+}
+
+.context-banner strong {
+  color: inherit;
+  font-weight: 800;
+}
+
+.link-btn {
+  flex: 0 0 auto;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Form
+   -------------------------------------------------------------------------- */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px 14px;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field--full {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.label-alt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.optional {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .035em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  outline: none;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.input-wrap input::placeholder {
+  color: #a5afa9;
+  font-weight: 500;
+  opacity: 1;
+}
+
+.input-wrap input:hover {
+  border-color: var(--line-strong);
+}
+
+.input-wrap input:focus {
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(242, 90, 43, .12);
+}
+
+.input-wrap--suffix input {
+  padding-right: 38px;
+}
+
+.input-wrap--url input {
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.input-wrap input[type="date"] {
+  color-scheme: light;
+}
+
+.input-wrap input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: .62;
+}
+
+.input-suffix {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.field.has-error input {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 4px rgba(194, 58, 72, .09);
+}
+
+.field-help {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.field-help.is-ok {
+  color: var(--green-dark);
+  font-weight: 650;
+}
+
+.field-help.is-warn {
+  color: var(--amber-dark);
+  font-weight: 650;
+}
+
+.field-help.is-bad {
+  color: var(--rose-dark);
+  font-weight: 650;
+}
+
+.field-error {
+  margin: 5px 0 0;
+  color: var(--rose-dark);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.form-message {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid #f3c1c8;
+  border-radius: 12px;
+  background: var(--rose-soft);
+  color: var(--rose-dark);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease;
+}
+
+.btn:focus-visible,
+.input-wrap input:focus-visible,
+.compose-text:focus-visible,
+.demo-btn:focus-visible,
+.filter-pill:focus-visible,
+.icon-btn:focus-visible,
+.link-btn:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(242, 90, 43, .36);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(242, 90, 43, .25);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-dark);
+  box-shadow: 0 11px 25px rgba(242, 90, 43, .3);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.btn-ghost:hover {
+  border-color: var(--line-strong);
+  background: #fff;
+}
+
+.btn-outline {
+  min-height: 42px;
+  padding: 0 14px;
+  border-color: var(--line);
+  background: var(--surface-strong);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.btn-outline:hover {
+  border-color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--ink);
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background: #243a31;
+  transform: translateY(-1px);
+}
+
+.btn-sm {
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 11px;
+  font-size: 12px;
+}
+
+.btn-copy {
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+}
+
+.btn-copy:hover:not(:disabled) {
+  background: #243a31;
+  transform: translateY(-1px);
+}
+
+.btn-copy.is-copied {
+  background: var(--green);
+  opacity: 1;
+}
+
+.form-footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.form-footnote svg {
+  margin-top: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   Result panel
+   -------------------------------------------------------------------------- */
+
+.result-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 548px;
+  padding: 30px 10px;
+  text-align: center;
+}
+
+.placeholder-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  margin-bottom: 19px;
+  border: 1px solid #ffd5c0;
+  border-radius: 25px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 12px 28px rgba(242, 90, 43, .12);
+}
+
+.placeholder-art::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: #ffbe5c;
+}
+
+.result-placeholder .eyebrow {
+  justify-content: center;
+  margin-bottom: 7px;
+  color: var(--muted);
+}
+
+.result-placeholder h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+.result-placeholder > p:not(.eyebrow) {
+  max-width: 400px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.placeholder-rules {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 21px;
+}
+
+.placeholder-rules span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.result-card {
+  --tone: var(--green);
+  --tone-dark: var(--green-dark);
+  --tone-soft: var(--green-soft);
+  --tone-line: #bfe8d5;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.result-card--normal {
+  --tone: #d39212;
+  --tone-dark: var(--amber-dark);
+  --tone-soft: var(--amber-soft);
+  --tone-line: #f0d294;
+}
+
+.result-card--bad {
+  --tone: var(--rose);
+  --tone-dark: var(--rose-dark);
+  --tone-soft: var(--rose-soft);
+  --tone-line: #f3c0c7;
+}
+
+.result-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.result-title-wrap {
+  min-width: 0;
+  flex: 1 1 250px;
+}
+
+.result-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.result-kicker .eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+
+.result-title-wrap h2 {
+  margin: 8px 0 0;
+  font-size: 20px;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+}
+
+.result-title-wrap h2.is-untitled {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 7px;
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.verdict-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.verdict-badge--true {
+  border-color: #b9e4cf;
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.verdict-badge--normal {
+  border-color: #f0d08d;
+  background: var(--amber-soft);
+  color: var(--amber-dark);
+}
+
+.verdict-badge--bad {
+  border-color: #f2bdc5;
+  background: var(--rose-soft);
+  color: var(--rose-dark);
+}
+
+.result-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 18px;
+  border: 1px solid var(--tone-line);
+  border-radius: 20px;
+  background: var(--tone-soft);
+}
+
+.result-hero::after {
+  content: "";
+  position: absolute;
+  top: -52px;
+  right: -42px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .82), transparent 70%);
+  pointer-events: none;
+}
+
+.metric-label {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--tone-dark);
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: .01em;
+}
+
+.discount-value {
+  position: relative;
+  z-index: 1;
+  margin: 5px 0 10px;
+  color: var(--tone-dark);
+  font-size: clamp(52px, 5.8vw, 70px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.06em;
+  line-height: 1;
+}
+
+.savings-pill {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid rgba(19, 34, 28, .06);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .76);
+  color: var(--tone-dark);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.verdict-reason {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.58;
+}
+
+.verdict-reason strong {
+  color: var(--tone-dark);
+  font-weight: 800;
+}
+
+.price-breakdown {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.price-breakdown-title {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .085em;
+  text-transform: uppercase;
+}
+
+.price-breakdown-rows {
+  margin-top: 6px;
+}
+
+.price-breakdown-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.price-breakdown-row strong {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.price-breakdown-row.is-total {
+  margin-top: 5px;
+  padding: 9px 10px;
+  border-bottom: 0;
+  border-radius: 10px;
+  background: var(--tone-soft);
+  color: var(--tone-dark);
+  font-weight: 800;
+}
+
+.price-breakdown-row.is-total strong {
+  color: var(--tone-dark);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.price-breakdown-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.price-breakdown-note.is-warning {
+  color: var(--amber-dark);
+  font-weight: 650;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.metric-box {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.metric-box span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: .045em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.metric-box strong {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metric-box.is-negative {
+  border-color: #f2c1c8;
+  background: #fff8f9;
+}
+
+.metric-box.is-negative strong {
+  color: var(--rose-dark);
+}
+
+.strike-box {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.strike-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 11px;
+}
+
+.strike-head span {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .085em;
+  text-transform: uppercase;
+}
+
+.strike-head strong {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.compare-item {
+  min-width: 0;
+}
+
+.compare-label {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.compare-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.compare-price s {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.compare-tag {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.compare-tag.is-tone {
+  background: var(--tone-soft);
+  color: var(--tone-dark);
+}
+
+.compare-bar {
+  height: 5px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--surface-2);
+}
+
+.compare-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #b5bfba;
+}
+
+.compare-bar.is-tone i {
+  background: var(--tone);
+}
+
+.compare-arrow {
+  color: #aeb8b3;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.source-ok {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #c5ead8;
+  border-radius: 14px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.source-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.source-copy {
+  min-width: 0;
+}
+
+.source-copy > span {
+  display: block;
+  color: var(--green-dark);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: .055em;
+  opacity: .78;
+  text-transform: uppercase;
+}
+
+.source-copy a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--green-dark);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.warnings {
+  padding: 12px 13px;
+  border: 1px solid #efd39a;
+  border-radius: 16px;
+  background: var(--amber-soft);
+}
+
+.warnings-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+  color: #875100;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.warning-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid rgba(169, 100, 6, .14);
+  color: #6e4a12;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.warning-item::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #d68b18;
+}
+
+.warning-item strong {
+  display: block;
+  margin-bottom: 1px;
+  color: #7a4700;
+  font-weight: 800;
+}
+
+.warning-item span {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Composer
+   -------------------------------------------------------------------------- */
+
+.composer-section,
+.history-section {
+  padding-top: 52px;
+  scroll-margin-top: 84px;
+}
+
+.section-heading {
+  margin-bottom: 18px;
+}
+
+.section-heading--split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 18px;
+}
+
+.golden-card {
+  --golden-accent: #9ba8a2;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  overflow: hidden;
+  margin-bottom: 14px;
+  padding: 16px 18px 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.golden-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--golden-accent);
+}
+
+.golden-card.status-golden {
+  --golden-accent: #e5940a;
+  border-color: #f0d18d;
+  background: linear-gradient(100deg, #fff5dc, #fffdf9 72%);
+}
+
+.golden-card.status-soon {
+  --golden-accent: var(--accent);
+  border-color: #f4c6ae;
+  background: linear-gradient(100deg, #fff1e9, #fffdf9 72%);
+}
+
+.golden-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--golden-accent);
+}
+
+.golden-card.status-golden .golden-icon {
+  border-color: #f0cf88;
+  background: #ffe9b8;
+}
+
+.golden-copy {
+  min-width: 0;
+}
+
+.golden-copy .eyebrow {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 9.5px;
+  letter-spacing: .1em;
+}
+
+.golden-copy h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.3;
+}
+
+.golden-copy p:last-child {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.48;
+}
+
+.golden-time {
+  min-width: 165px;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  text-align: right;
+}
+
+.golden-time span {
+  display: block;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .085em;
+  text-transform: uppercase;
+}
+
+.golden-time strong {
+  display: block;
+  margin: 1px 0;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+
+.golden-time small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.composer-alert {
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  border: 1px solid #f2bdc5;
+  border-radius: 14px;
+  background: var(--rose-soft);
+  color: var(--rose-dark);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.checklist-card {
+  position: relative;
+  margin-bottom: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: border-color .2s ease, background .2s ease;
+}
+
+.checklist-card.is-ready {
+  border-color: #b9e4cf;
+  background: linear-gradient(160deg, #f4fcf8 0%, #fffdf9 72%);
+}
+
+.checklist-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.checklist-head > div {
+  min-width: 0;
+}
+
+.checklist-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+}
+
+.checklist-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.checklist-progress {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 54px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.checklist-progress.is-partial {
+  border-color: #efd08e;
+  background: var(--amber-soft);
+  color: var(--amber-dark);
+}
+
+.checklist-progress.is-complete {
+  border-color: #b9e4cf;
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+
+.check-item:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 6px 16px rgba(19, 34, 28, .05);
+}
+
+.check-item:has(input:checked) {
+  border-color: #bfe6d3;
+  background: #f5fcf8;
+}
+
+.check-item input[type="checkbox"] {
+  display: grid;
+  place-content: center;
+  flex: 0 0 auto;
+  width: 21px;
+  height: 21px;
+  margin: 1px 0 0;
+  border: 1.5px solid #b8c2bd;
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, box-shadow .16s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.check-item input[type="checkbox"]::before {
+  content: "";
+  width: 10px;
+  height: 5px;
+  border-bottom: 2.2px solid #fff;
+  border-left: 2.2px solid #fff;
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transition: transform .14s ease;
+}
+
+.check-item input[type="checkbox"]:checked {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.check-item input[type="checkbox"]:checked::before {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+
+.check-item input[type="checkbox"]:focus-visible {
+  outline: 3px solid rgba(13, 138, 91, .25);
+  outline-offset: 2px;
+}
+
+.check-text {
+  min-width: 0;
+}
+
+.check-text strong {
+  display: block;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.check-text small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.42;
+}
+
+.check-item:has(input:checked) .check-text strong {
+  color: var(--green-dark);
+}
+
+.ready-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.ready-copy {
+  flex: 1 1 320px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ready-copy strong {
+  display: block;
+  margin-bottom: 1px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ready-copy.is-waiting strong {
+  color: var(--amber-dark);
+}
+
+.ready-copy.is-ready strong {
+  color: var(--green-dark);
+}
+
+.ready-copy.is-blocked strong {
+  color: var(--rose-dark);
+}
+
+.btn-ready {
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 11px;
+  background: var(--green);
+  color: #fff;
+  font-size: 12px;
+  box-shadow: 0 8px 18px rgba(13, 138, 91, .2);
+}
+
+.btn-ready:hover:not(:disabled) {
+  background: var(--green-dark);
+  box-shadow: 0 10px 22px rgba(13, 138, 91, .26);
+  transform: translateY(-1px);
+}
+
+.btn-ready.is-ready {
+  background: var(--ink);
+  box-shadow: none;
+}
+
+.btn-ready.is-ready:hover:not(:disabled) {
+  background: #243a31;
+}
+
+.composer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.compose-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.compose-card--comment {
+  background: linear-gradient(160deg, #fffdf9 0%, #fff8f3 100%);
+}
+
+.compose-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.compose-kicker {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.compose-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+}
+
+.compose-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.compose-badge--safe {
+  border-color: #c5ead8;
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.compose-badge--link {
+  border-color: #ffd1ba;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.compose-text {
+  min-height: 292px;
+  max-height: 440px;
+  overflow: auto;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.64;
+  overflow-wrap: anywhere;
+  user-select: text;
+  white-space: pre-wrap;
+}
+
+.compose-text.is-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: repeating-linear-gradient(135deg, #fff, #fff 10px, #fcfaf5 10px, #fcfaf5 20px);
+  color: var(--muted);
+  font-weight: 550;
+  text-align: center;
+}
+
+.compose-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.compose-meta {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.composer-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 13px 2px 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.composer-note svg {
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   History
+   -------------------------------------------------------------------------- */
+
+.history-section {
+  padding-bottom: 66px;
+}
+
+.history-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.count-pill {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 24px;
+  margin-left: 4px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+  vertical-align: 3px;
+}
+
+.history-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 253, 249, .72);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--line-strong);
+  background: #fff;
+}
+
+.filter-pill.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.filter-pill .count {
+  font-size: 10px;
+  font-weight: 800;
+  opacity: .62;
+}
+
+.storage-notice {
+  color: var(--rose-dark);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.import-feedback {
+  margin: 0 0 14px;
+  padding: 11px 13px;
+  border: 1px solid #f2bdc5;
+  border-radius: 14px;
+  background: var(--rose-soft);
+  color: var(--rose-dark);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.import-feedback.is-success {
+  border-color: #b9e4cf;
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.history-card {
+  --card-tone: #b5bfba;
+  --card-soft: var(--surface-2);
+  --card-dark: var(--ink-2);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 17px 17px 16px 19px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.history-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--card-tone);
+}
+
+.history-card--true {
+  --card-tone: var(--green);
+  --card-soft: var(--green-soft);
+  --card-dark: var(--green-dark);
+}
+
+.history-card--normal {
+  --card-tone: #dda01b;
+  --card-soft: var(--amber-soft);
+  --card-dark: var(--amber-dark);
+}
+
+.history-card--bad {
+  --card-tone: var(--rose);
+  --card-soft: var(--rose-soft);
+  --card-dark: var(--rose-dark);
+}
+
+.history-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 16px 36px rgba(19, 34, 28, .09);
+  transform: translateY(-2px);
+}
+
+.history-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.history-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.history-tags .verdict-badge {
+  padding: 6px 9px;
+  font-size: 10.5px;
+}
+
+.history-tags .demo-chip {
+  font-size: 9px;
+  padding: 2px 7px;
+}
+
+.ready-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding: 5px 8px;
+  border: 1px solid #b9e4cf;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.history-tags .ready-chip {
+  padding: 4px 7px;
+  font-size: 9px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+
+.icon-btn:hover {
+  border-color: #f3c4ca;
+  background: var(--rose-soft);
+  color: var(--rose-dark);
+}
+
+.history-name {
+  display: -webkit-box;
+  min-height: 44px;
+  margin: 0;
+  overflow: hidden;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.history-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.history-metric {
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.history-metric span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .045em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.history-metric strong {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-metric--tone strong {
+  color: var(--card-dark);
+}
+
+.history-metric--negative {
+  border-color: #f2c1c8;
+  background: #fff8f9;
+}
+
+.history-metric--negative strong {
+  color: var(--rose-dark);
+}
+
+.history-prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.history-prices b {
+  color: var(--ink-2);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-prices .is-final {
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--card-soft);
+  color: var(--card-dark);
+  font-weight: 700;
+}
+
+.history-prices .is-final b {
+  color: var(--card-dark);
+}
+
+.history-prices .sep {
+  color: #b5bdb8;
+}
+
+.history-delta {
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: var(--card-soft);
+  color: var(--card-dark);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.history-checklist {
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.history-checklist.is-complete {
+  border-color: #c5ead8;
+  background: #f8fdfb;
+}
+
+.history-checklist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .065em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.history-checklist-head strong {
+  color: var(--ink-2);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.history-checklist.is-complete .history-checklist-head strong {
+  color: var(--green-dark);
+}
+
+.history-check-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+}
+
+.history-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.history-check svg {
+  color: #aab4af;
+}
+
+.history-check.is-done {
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+.history-check.is-done svg {
+  color: var(--green);
+}
+
+.history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.history-meta span,
+.history-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.history-meta b {
+  color: var(--ink-2);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-meta a {
+  color: var(--green-dark);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.meta-warn {
+  color: var(--amber-dark);
+  font-weight: 750;
+}
+
+.history-warning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: var(--amber-soft);
+  color: var(--amber-dark);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.history-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 3px;
+}
+
+.history-check-count {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: right;
+}
+
+.history-empty {
+  grid-column: 1 / -1;
+  padding: 42px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 20px;
+  background: rgba(255, 253, 249, .56);
+  text-align: center;
+}
+
+.history-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 13px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: #fff;
+  color: var(--muted);
+}
+
+.history-empty h3 {
+  margin: 0 0 5px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+.history-empty p {
+  max-width: 420px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.history-empty .btn {
+  margin-top: 15px;
+}
+
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+
+.site-footer {
+  padding: 28px 0 32px;
+  border-top: 1px solid var(--line);
+  background: rgba(255, 253, 249, .56);
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px 36px;
+  align-items: start;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.footer-brand .brand-mark {
+  width: 31px;
+  height: 31px;
+  border-radius: 9px;
+}
+
+.footer-brand .brand-mark::after {
+  width: 9px;
+  height: 9px;
+}
+
+.footer-brand .brand-text {
+  font-size: 17px;
+}
+
+.footer-rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.footer-rule svg {
+  margin-top: 2px;
+  color: var(--green);
+}
+
+.footer-rule p {
+  margin: 0;
+}
+
+.footer-rule strong {
+  color: var(--ink-2);
+}
+
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 14px;
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* --------------------------------------------------------------------------
+   Toast
+   -------------------------------------------------------------------------- */
+
+.toast-region {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(92vw, 540px);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 11px 13px 11px 14px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 18px 42px rgba(13, 28, 23, .32);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.42;
+  opacity: 0;
+  pointer-events: auto;
+  transform: translateY(10px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast-icon {
+  display: grid;
+  place-items: center;
+  color: #7df0c0;
+}
+
+.toast-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast button {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .13);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.toast button:hover {
+  background: rgba(255, 255, 255, .22);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .verdict-legend {
+    max-width: 780px;
+  }
+
+  .history-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .result-panel {
+    min-height: 0;
+  }
+
+  .result-placeholder {
+    min-height: 340px;
+    padding: 22px 8px;
+  }
+
+  .composer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .compose-text {
+    min-height: 235px;
+  }
+
+  .golden-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .golden-time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 9px;
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+    text-align: left;
+  }
+
+  .golden-time strong {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 700px) {
+  .container {
+    width: min(100% - 28px, 1220px);
+  }
+
+  .header-inner {
+    gap: 10px;
+    height: 62px;
+  }
+
+  .header-pill {
+    display: none;
+  }
+
+  .main-nav a {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+
+  .main-nav a:not(:last-child) {
+    display: none;
+  }
+
+  .hero {
+    gap: 20px;
+    padding-top: 29px;
+    padding-bottom: 21px;
+  }
+
+  .hero h1 {
+    font-size: clamp(35px, 10.7vw, 47px);
+  }
+
+  .hero-sub {
+    margin-top: 14px;
+    font-size: 14.5px;
+    line-height: 1.58;
+  }
+
+  .hero-points {
+    gap: 7px;
+    margin-top: 16px;
+  }
+
+  .hero-point {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+
+  .verdict-legend {
+    padding: 15px;
+    border-radius: 20px;
+  }
+
+  .legend-head {
+    margin-bottom: 8px;
+  }
+
+  .legend-row {
+    grid-template-columns: 1fr auto;
+    padding: 8px 10px;
+  }
+
+  .legend-row small {
+    display: none;
+  }
+
+  .legend-foot {
+    margin-top: 9px;
+    padding-top: 9px;
+  }
+
+  .demo-strip {
+    gap: 9px;
+    margin-bottom: 14px;
+    padding: 11px;
+    border-radius: 16px;
+  }
+
+  .demo-buttons {
+    width: 100%;
+  }
+
+  .demo-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 8px 10px;
+  }
+
+  .form-panel,
+  .result-panel {
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .panel h2,
+  .section-heading h2 {
+    font-size: 21px;
+  }
+
+  .panel-head p,
+  .section-heading p {
+    font-size: 12.5px;
+  }
+
+  .context-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+
+  .context-banner .link-btn {
+    padding: 0;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .field--full {
+    grid-column: auto;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
+
+  .result-top {
+    gap: 8px;
+  }
+
+  .result-title-wrap h2 {
+    font-size: 18px;
+  }
+
+  .metric-box {
+    padding: 9px 8px;
+  }
+
+  .metric-box span {
+    font-size: 8.5px;
+  }
+
+  .metric-box strong {
+    font-size: 12px;
+  }
+
+  .compare-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .compare-arrow {
+    display: none;
+  }
+
+  .composer-section,
+  .history-section {
+    padding-top: 40px;
+  }
+
+  .history-section {
+    padding-bottom: 48px;
+  }
+
+  .section-heading--split {
+    align-items: flex-start;
+  }
+
+  .golden-card {
+    gap: 11px;
+    padding: 14px 14px 14px 17px;
+    border-radius: 18px;
+  }
+
+  .golden-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+
+  .checklist-card {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .checklist-head h3 {
+    font-size: 17px;
+  }
+
+  .checklist-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ready-bar {
+    align-items: stretch;
+  }
+
+  .ready-copy {
+    flex-basis: 100%;
+  }
+
+  .btn-ready {
+    width: 100%;
+  }
+
+  .history-head-actions {
+    width: 100%;
+  }
+
+  .history-head-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .compose-card {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .compose-head {
+    flex-wrap: wrap;
+  }
+
+  .compose-text {
+    min-height: 220px;
+    max-height: 380px;
+  }
+
+  .filter-pills {
+    flex-wrap: wrap;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .filter-pill {
+    flex: 0 0 auto;
+  }
+
+  .history-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .history-name {
+    min-height: 0;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+}
+
+@media (max-width: 430px) {
+  .main-nav {
+    display: none;
+  }
+
+  .brand {
+    font-size: 19px;
+  }
+
+  .hero h1 {
+    letter-spacing: -.045em;
+  }
+
+  .discount-value {
+    font-size: 54px;
+  }
+
+  .result-hero {
+    padding: 15px;
+  }
+
+  .price-breakdown,
+  .strike-box,
+  .warnings {
+    padding: 11px;
+  }
+
+  .source-ok {
+    align-items: flex-start;
+  }
+
+  .history-actions {
+    align-items: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+  </style>
+    <script>
+    /* DealCheck VN single-file build — generated from app.js. */
+/* ==========================================================================
+   DealCheck VN — Kiểm tra deal lỗi giá Shopee
+   Plain JavaScript, no dependencies, no build step, no network calls.
+
+   Quy tắc bất biến:
+   - Không scrape Shopee, không tự đọc giá, không bịa giá.
+   - Mọi giá đều do người dùng tự nhập.
+   - Giá cuối cùng = giá sale + phí ship − voucher (không âm); verdict dùng giá cuối cùng.
+   - Giá thị trường phải đến từ nguồn ngoài Shopee.
+   ========================================================================== */
+
+(function (global) {
+  'use strict';
+
+  const STORAGE_KEY = 'dealcheck-vn:history:v1';
+  const SEED_KEY = 'dealcheck-vn:demo-seeded:v3';
+  const EXPORT_APP = 'DealCheck VN';
+  const EXPORT_VERSION = 3;
+  const SOURCE_STALE_DAYS = 3;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  const CHECKLIST_ITEMS = Object.freeze([
+    Object.freeze({ key: 'variantMatch', label: 'Biến thể / cấu hình khớp', shortLabel: 'Biến thể khớp' }),
+    Object.freeze({ key: 'shippingChecked', label: 'Đã kiểm tra phí ship', shortLabel: 'Phí ship' }),
+    Object.freeze({ key: 'voucherChecked', label: 'Đã kiểm tra điều kiện voucher', shortLabel: 'Voucher' }),
+    Object.freeze({ key: 'sourceDateChecked', label: 'Đã kiểm tra ngày của nguồn giá', shortLabel: 'Ngày nguồn' })
+  ]);
+
+  const VERDICT_META = Object.freeze({
+    'true-deal': {
+      label: 'Lỗi giá thật',
+      tone: 'true',
+      icon: 'bolt',
+      rule: '≥ 40%'
+    },
+    'normal': {
+      label: 'Giảm thường',
+      tone: 'normal',
+      icon: 'check',
+      rule: '10% đến dưới 40%'
+    },
+    'no-deal': {
+      label: 'Không phải deal',
+      tone: 'bad',
+      icon: 'alert',
+      rule: '< 10% hoặc cao hơn giá thị trường'
+    }
+  });
+
+  // Khung giờ gợi ý đăng bài, tính theo giờ máy của người dùng.
+  const GOLDEN_WINDOWS = Object.freeze([
+    Object.freeze({ id: 'lunch', name: 'Trưa', start: 11 * 60 + 30, end: 13 * 60 }),
+    Object.freeze({ id: 'evening', name: 'Tối', start: 20 * 60, end: 22 * 60 + 30 })
+  ]);
+
+  const DEMO_AGE_MS = Object.freeze([
+    38 * 60 * 1000,
+    (3 * 60 + 12) * 60 * 1000,
+    26 * 60 * 60 * 1000
+  ]);
+
+  const DEMO_SOURCE_AGE_DAYS = Object.freeze([0, 1, 2]);
+
+  // Dữ liệu demo được ghi rõ là "Dữ liệu demo" trong UI.
+  // Giá và link chỉ mang tính minh họa, không phải báo giá trực tiếp.
+  const DEMO_DEALS = Object.freeze([
+    Object.freeze({
+      id: 'demo-1',
+      isDemo: true,
+      productName: 'Tai nghe Bluetooth chống ồn X1 Pro',
+      shopeeUrl: 'https://shopee.vn/tai-nghe-bluetooth-chong-on-x1-pro-i.123456789.9876543210',
+      salePrice: 1690000,
+      shippingFee: 30000,
+      voucherDiscount: 120000,
+      strikePrice: 2490000,
+      marketPrice: 2990000,
+      marketSourceUrl: 'https://www.thegioididong.com/tai-nghe/tai-nghe-bluetooth',
+      marketSourceDate: dateOnlyOffset(Date.now(), -DEMO_SOURCE_AGE_DAYS[0]),
+      unitsSold: 128
+    }),
+    Object.freeze({
+      id: 'demo-2',
+      isDemo: true,
+      productName: 'Nồi chiên không dầu 5.5L nồi đơn',
+      shopeeUrl: 'https://shopee.vn/noi-chien-khong-dau-5-5l-i.234567891.8765432109',
+      salePrice: 1190000,
+      shippingFee: 25000,
+      voucherDiscount: 80000,
+      strikePrice: 1590000,
+      marketPrice: 1490000,
+      marketSourceUrl: 'https://cellphones.com.vn/noi-chien-khong-dau.html',
+      marketSourceDate: dateOnlyOffset(Date.now(), -DEMO_SOURCE_AGE_DAYS[1]),
+      unitsSold: 86
+    }),
+    Object.freeze({
+      id: 'demo-3',
+      isDemo: true,
+      productName: 'Sạc dự phòng 20.000mAh sạc nhanh 22.5W',
+      shopeeUrl: 'https://shopee.vn/sac-du-phong-20000mah-22-5w-i.345678912.7654321098',
+      salePrice: 520000,
+      shippingFee: 35000,
+      voucherDiscount: 40000,
+      strikePrice: 890000,
+      marketPrice: 470000,
+      marketSourceUrl: 'https://gearvn.com/pin-sac-du-phong',
+      marketSourceDate: dateOnlyOffset(Date.now(), -DEMO_SOURCE_AGE_DAYS[2]),
+      unitsSold: 214
+    })
+  ]);
+
+  const DEMO_IDS = new Set(DEMO_DEALS.map(function (deal) { return deal.id; }));
+
+  const SOURCE_LABELS = Object.freeze({
+    'thegioididong.com': 'Thế Giới Di động',
+    'cellphones.com.vn': 'CellphoneS',
+    'gearvn.com': 'GearVN',
+    'fptshop.com.vn': 'FPT Shop',
+    'nguyenkim.com': 'Nguyễn Kim',
+    'dienmayxanh.com': 'Điện Máy Xanh'
+  });
+
+  const FIELD_ORDER = Object.freeze([
+    { key: 'shopeeUrl', inputId: 'shopeeUrl', errId: 'err-shopeeUrl' },
+    { key: 'productName', inputId: 'productName', errId: 'err-productName' },
+    { key: 'salePrice', inputId: 'salePrice', errId: 'err-salePrice' },
+    { key: 'shippingFee', inputId: 'shippingFee', errId: 'err-shippingFee' },
+    { key: 'voucherDiscount', inputId: 'voucherDiscount', errId: 'err-voucherDiscount' },
+    { key: 'strikePrice', inputId: 'strikePrice', errId: 'err-strikePrice' },
+    { key: 'marketPrice', inputId: 'marketPrice', errId: 'err-marketPrice' },
+    { key: 'marketSourceDate', inputId: 'marketSourceDate', errId: 'err-marketSourceDate' },
+    { key: 'unitsSold', inputId: 'unitsSold', errId: 'err-unitsSold' }
+  ]);
+
+  const HISTORY_FILTERS = Object.freeze([
+    { key: 'all', label: 'Tất cả' },
+    { key: 'true-deal', label: 'Lỗi giá thật', tone: 'true' },
+    { key: 'normal', label: 'Giảm thường', tone: 'normal' },
+    { key: 'no-deal', label: 'Không phải deal', tone: 'bad' }
+  ]);
+
+  const ICON_PATHS = Object.freeze({
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
+    check: '<path d="m5 12 4 4L19 6"/>',
+    alert: '<path d="m10.3 3.9-8.1 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8.1-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+    external: '<path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
+    trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/>',
+    refresh: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    box: '<path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+    shieldCheck: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
+    receipt: '<path d="M4 3h16v18l-3-2-3 2-2-2-2 2-3-2-3 2V3Z"/><path d="M8 8h8M8 12h5"/>',
+    history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+    circle: '<circle cx="12" cy="12" r="8"/>',
+    download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+    upload: '<path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/>'
+  });
+
+  function icon(name, size) {
+    const px = size || 16;
+    return '<svg width="' + px + '" height="' + px + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[name] || '') + '</svg>';
+  }
+
+  /* ------------------------------------------------------------------------
+     Pure utilities
+     ------------------------------------------------------------------------ */
+
+  function toNumber(value) {
+    if (typeof value === 'number') {
+      return Number.isFinite(value) ? value : 0;
+    }
+    if (value === null || value === undefined) {
+      return 0;
+    }
+    const digits = String(value).replace(/[^\d]/g, '');
+    return digits ? Number(digits) : 0;
+  }
+
+  function formatVndNumber(value) {
+    const number = Math.round(Number(value) || 0);
+    const sign = number < 0 ? '-' : '';
+    return sign + String(Math.abs(number)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function formatVnd(value) {
+    return formatVndNumber(value) + 'đ';
+  }
+
+  function formatPercent(value, digits) {
+    const places = typeof digits === 'number' ? digits : 1;
+    const number = Number(value);
+    if (!Number.isFinite(number)) {
+      return (0).toFixed(places).replace('.', ',') + '%';
+    }
+    const rounded = Number(number.toFixed(places));
+    const safe = Object.is(rounded, -0) ? 0 : rounded;
+    return safe.toFixed(places).replace('.', ',') + '%';
+  }
+
+  // Tránh hiển thị "40,0%" cho một deal 39,999% (vẫn là Giảm thường)
+  // hoặc "10,0%" cho một deal 9,999% (vẫn là Không phải deal).
+  function formatDiscountPercent(value, verdictKey) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) {
+      return '0,0%';
+    }
+    const rounded = Number(number.toFixed(1));
+    if (verdictKey === 'normal' && rounded >= 40) {
+      return (Math.floor(number * 100) / 100).toFixed(2).replace('.', ',') + '%';
+    }
+    if (verdictKey === 'no-deal' && number >= 0 && rounded >= 10) {
+      return (Math.floor(number * 100) / 100).toFixed(2).replace('.', ',') + '%';
+    }
+    return formatPercent(number, 1);
+  }
+
+  function formatMultiplier(value) {
+    return Number(value).toFixed(1).replace('.', ',');
+  }
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function pad2(value) {
+    return String(value).padStart(2, '0');
+  }
+
+  function escapeHtml(value) {
+    return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (character) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[character];
+    });
+  }
+
+  function truncate(value, maxLength) {
+    const text = String(value || '').trim();
+    if (text.length <= maxLength) {
+      return text;
+    }
+    return text.slice(0, Math.max(0, maxLength - 1)).trimEnd() + '…';
+  }
+
+  function createId() {
+    if (global.crypto && typeof global.crypto.randomUUID === 'function') {
+      return 'deal-' + global.crypto.randomUUID();
+    }
+    return 'deal-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function parseHttpUrl(value) {
+    if (typeof value !== 'string') {
+      return null;
+    }
+    const raw = value.trim();
+    if (!/^https?:\/\//i.test(raw)) {
+      return null;
+    }
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+        return null;
+      }
+      if (!url.hostname || url.hostname.indexOf('.') === -1) {
+        return null;
+      }
+      return url;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function isShopeeHost(hostname) {
+    const host = String(hostname || '').toLowerCase().replace(/\.$/, '');
+    if (host === 'shp.ee' || host.endsWith('.shp.ee')) {
+      return true;
+    }
+    return /(^|\.)shopee\.(vn|com|com\.vn|sg|co\.id|com\.my|co\.th|ph|tw|shop)$/.test(host);
+  }
+
+  function getDomain(urlOrString) {
+    const url = urlOrString instanceof URL ? urlOrString : parseHttpUrl(String(urlOrString || ''));
+    if (!url) {
+      return '';
+    }
+    return url.hostname.toLowerCase().replace(/^www\./, '');
+  }
+
+  function formatDate(timestamp) {
+    const date = new Date(timestamp);
+    return pad2(date.getDate()) + '/' + pad2(date.getMonth() + 1) + '/' + date.getFullYear();
+  }
+
+  function formatExactDate(timestamp) {
+    const date = new Date(timestamp);
+    return pad2(date.getHours()) + ':' + pad2(date.getMinutes()) + ' · ' + formatDate(timestamp);
+  }
+
+  function coerceDate(value) {
+    let date;
+    if (value instanceof Date) {
+      date = new Date(value.getTime());
+    } else if (typeof value === 'number') {
+      date = new Date(value);
+    } else if (typeof value === 'string' && value.trim()) {
+      date = new Date(value);
+    } else {
+      date = new Date();
+    }
+    return Number.isNaN(date.getTime()) ? new Date() : date;
+  }
+
+  function createUtcDate(year, month, day) {
+    const date = new Date(0);
+    date.setUTCHours(0, 0, 0, 0);
+    date.setUTCFullYear(year, month - 1, day);
+    return date;
+  }
+
+  function parseDateOnly(value) {
+    if (typeof value !== 'string') {
+      return null;
+    }
+    const text = value.trim();
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+    if (!match) {
+      return null;
+    }
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) {
+      return null;
+    }
+    const date = createUtcDate(year, month, day);
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+      return null;
+    }
+    return {
+      text: text,
+      year: year,
+      month: month,
+      day: day,
+      dayNumber: Math.floor(date.getTime() / DAY_MS)
+    };
+  }
+
+  function dateOnlyOffset(reference, offsetDays) {
+    const date = coerceDate(reference);
+    const shifted = createUtcDate(date.getFullYear(), date.getMonth() + 1, date.getDate() + (Number(offsetDays) || 0));
+    return String(shifted.getUTCFullYear()).padStart(4, '0') + '-' + pad2(shifted.getUTCMonth() + 1) + '-' + pad2(shifted.getUTCDate());
+  }
+
+  function formatSourceDate(value) {
+    const parsed = parseDateOnly(value);
+    if (!parsed) {
+      return '';
+    }
+    return pad2(parsed.day) + '/' + pad2(parsed.month) + '/' + String(parsed.year).padStart(4, '0');
+  }
+
+  function getMarketSourceAgeDays(value, now) {
+    const parsed = parseDateOnly(value);
+    if (!parsed) {
+      return null;
+    }
+    const reference = coerceDate(now);
+    const today = createUtcDate(reference.getFullYear(), reference.getMonth() + 1, reference.getDate());
+    const todayNumber = Math.floor(today.getTime() / DAY_MS);
+    return todayNumber - parsed.dayNumber;
+  }
+
+  function relativeTime(timestamp, now) {
+    const ts = Number(timestamp);
+    if (!Number.isFinite(ts)) {
+      return '';
+    }
+    const reference = typeof now === 'number' ? now : Date.now();
+    const diff = Math.max(0, reference - ts);
+    const minutes = Math.floor(diff / 60000);
+    if (minutes < 1) {
+      return 'Vừa xong';
+    }
+    if (minutes < 60) {
+      return minutes + ' phút trước';
+    }
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) {
+      return hours + ' giờ trước';
+    }
+    if (hours < 48) {
+      return 'Hôm qua';
+    }
+    const days = Math.floor(hours / 24);
+    if (days < 8) {
+      return days + ' ngày trước';
+    }
+    return formatDate(ts);
+  }
+
+  /* ------------------------------------------------------------------------
+     Verdict math
+     ------------------------------------------------------------------------ */
+
+  function evaluateDeal(salePrice, marketPrice, strikePrice, shippingFee, voucherDiscount) {
+    const sale = toNumber(salePrice);
+    const market = toNumber(marketPrice);
+    const strike = toNumber(strikePrice);
+    const shipping = Math.max(0, toNumber(shippingFee));
+    const voucher = Math.max(0, toNumber(voucherDiscount));
+
+    if (!(sale > 0) || !(market > 0)) {
+      return null;
+    }
+
+    const priceBeforeVoucher = sale + shipping;
+    const finalPrice = Math.max(0, priceBeforeVoucher - voucher);
+    const voucherApplied = Math.min(voucher, priceBeforeVoucher);
+    const voucherCapped = voucher > priceBeforeVoucher;
+    const savings = market - finalPrice;
+    const trueDiscount = (savings / market) * 100;
+    let verdictKey;
+
+    // Dùng so sánh nhân để tránh sai số dấu phẩy động ở đúng ngưỡng 10% / 40%.
+    if (finalPrice > market) {
+      verdictKey = 'no-deal';
+    } else if (savings * 100 >= market * 40) {
+      verdictKey = 'true-deal';
+    } else if (savings * 100 >= market * 10) {
+      verdictKey = 'normal';
+    } else {
+      verdictKey = 'no-deal';
+    }
+
+    const meta = VERDICT_META[verdictKey];
+    const claimedDiscount = strike > 0 ? ((strike - sale) / strike) * 100 : null;
+
+    return {
+      salePrice: sale,
+      shippingFee: shipping,
+      voucherDiscount: voucher,
+      priceBeforeVoucher: priceBeforeVoucher,
+      voucherApplied: voucherApplied,
+      voucherCapped: voucherCapped,
+      finalPrice: finalPrice,
+      marketPrice: market,
+      strikePrice: strike > 0 ? strike : 0,
+      savings: savings,
+      trueDiscount: trueDiscount,
+      claimedDiscount: claimedDiscount,
+      verdictKey: verdictKey,
+      verdictLabel: meta.label,
+      tone: meta.tone,
+      discountText: formatDiscountPercent(trueDiscount, verdictKey)
+    };
+  }
+
+  function buildVerdictReason(result) {
+    if (!result) {
+      return '';
+    }
+    if (result.verdictKey === 'true-deal') {
+      return 'Giảm thật ' + result.discountText + ' (≥ 40%) → Lỗi giá thật. Giá cuối cùng thấp hơn giá thị trường ' + formatVnd(result.savings) + '.';
+    }
+    if (result.verdictKey === 'normal') {
+      return 'Giảm thật ' + result.discountText + ' (từ 10% đến dưới 40%) → Giảm thường. Giá cuối cùng thấp hơn giá thị trường ' + formatVnd(result.savings) + '.';
+    }
+    if (result.savings < 0) {
+      return 'Giá cuối cùng ' + formatVnd(result.finalPrice) + ' cao hơn giá thị trường ' + formatVnd(result.marketPrice) + ' (' + formatVnd(Math.abs(result.savings)) + ') → Không phải deal. Mức giảm thật là ' + result.discountText + '.';
+    }
+    return 'Giảm thật ' + result.discountText + ' (< 10%) → Không phải deal. Mức tiết kiệm chỉ ' + formatVnd(result.savings) + '.';
+  }
+
+  /* ------------------------------------------------------------------------
+     Warnings: missing source + unreliable reference price heuristics
+     ------------------------------------------------------------------------ */
+
+  function getWarnings(data, now) {
+    const warnings = [];
+    const sourceRaw = String((data && data.marketSourceUrl) || '').trim();
+    const sourceUrl = parseHttpUrl(sourceRaw);
+
+    if (!sourceRaw) {
+      warnings.push({
+        code: 'missing-source',
+        title: 'Thiếu link nguồn thị trường',
+        message: 'Chưa có nguồn ngoài Shopee để đối chiếu. Hãy dán link trang bán lẻ đang niêm yết giá tham chiếu.'
+      });
+    } else if (!sourceUrl) {
+      warnings.push({
+        code: 'invalid-source',
+        title: 'Link nguồn không hợp lệ',
+        message: 'Cần URL bắt đầu bằng http:// hoặc https:// để có thể đối chiếu.'
+      });
+    } else if (isShopeeHost(sourceUrl.hostname)) {
+      warnings.push({
+        code: 'shopee-source',
+        title: 'Nguồn tham chiếu đang là Shopee',
+        message: 'Hãy dùng một trang bán lẻ ngoài Shopee để tránh lấy giá gạch ngang làm giá thị trường.'
+      });
+    }
+
+    const sourceDateRaw = String((data && data.marketSourceDate) || '').trim();
+    const sourceDateParsed = parseDateOnly(sourceDateRaw);
+    if (!sourceDateRaw) {
+      warnings.push({
+        code: 'missing-source-date',
+        title: 'Thiếu ngày nguồn giá',
+        message: 'Chưa nhập ngày của nguồn giá thị trường. Hãy ghi ngày bạn đối chiếu để kiểm tra độ mới của nguồn.'
+      });
+    } else if (!sourceDateParsed) {
+      warnings.push({
+        code: 'invalid-source-date',
+        title: 'Ngày nguồn giá không hợp lệ',
+        message: 'Ngày nguồn giá cần có định dạng YYYY-MM-DD và là một ngày hợp lệ.'
+      });
+    } else {
+      const sourceAgeDays = getMarketSourceAgeDays(sourceDateRaw, now);
+      if (sourceAgeDays > SOURCE_STALE_DAYS) {
+        warnings.push({
+          code: 'stale-source-date',
+          title: 'Nguồn giá đã cũ hơn ' + SOURCE_STALE_DAYS + ' ngày',
+          message: 'Ngày nguồn giá cách hôm nay ' + sourceAgeDays + ' ngày. Hãy kiểm tra lại giá thị trường trước khi đăng.'
+        });
+      }
+    }
+
+    const sale = toNumber(data && data.salePrice);
+    const market = toNumber(data && data.marketPrice);
+    const strike = toNumber(data && data.strikePrice);
+    const shipping = Math.max(0, toNumber(data && data.shippingFee));
+    const voucher = Math.max(0, toNumber(data && data.voucherDiscount));
+    const finalPrice = Math.max(0, sale + shipping - voucher);
+
+    if (sale > 0 && market > 0) {
+      if (finalPrice > 0 && market > finalPrice * 3) {
+        warnings.push({
+          code: 'inflated-market',
+          title: 'Giá tham chiếu cao bất thường',
+          message: 'Giá thị trường đang gấp ' + formatMultiplier(market / finalPrice) + ' lần giá cuối cùng. Có thể giá bị thổi hoặc nhập sai đơn vị — hãy kiểm tra lại nguồn.'
+        });
+      }
+
+      if (strike > 0 && market < strike * 0.5) {
+        warnings.push({
+          code: 'low-market-vs-strike',
+          title: 'Giá tham chiếu thấp hơn 50% giá gạch ngang',
+          message: 'Giá thị trường chỉ bằng ' + Math.round((market / strike) * 100) + '% giá gạch ngang. Có thể giá gạch ngang bị thổi hoặc giá thị trường nhập sai.'
+        });
+      }
+
+      if (strike > 0 && strike < sale) {
+        warnings.push({
+          code: 'strike-below-sale',
+          title: 'Giá gạch ngang thấp hơn giá sale',
+          message: 'Giá gạch ngang không hợp lệ để tính mức giảm. Kiểm tra lại hai con số này.'
+        });
+      }
+    }
+
+    return warnings;
+  }
+
+  /* ------------------------------------------------------------------------
+     Golden-hour hint
+     ------------------------------------------------------------------------ */
+
+  function minutesOfDay(date) {
+    return date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
+  }
+
+  function formatClock(date) {
+    return pad2(date.getHours()) + ':' + pad2(date.getMinutes());
+  }
+
+  function formatMinutes(totalMinutes) {
+    const minutes = Math.round(totalMinutes);
+    return pad2(Math.floor(minutes / 60)) + ':' + pad2(minutes % 60);
+  }
+
+  function windowRange(windowDef) {
+    return formatMinutes(windowDef.start) + '–' + formatMinutes(windowDef.end);
+  }
+
+  function formatDuration(minutes) {
+    const total = Math.max(0, Math.ceil(minutes));
+    const hours = Math.floor(total / 60);
+    const mins = total % 60;
+    if (hours > 0 && mins > 0) {
+      return hours + ' giờ ' + mins + ' phút';
+    }
+    if (hours > 0) {
+      return hours + ' giờ';
+    }
+    return mins + ' phút';
+  }
+
+  function getGoldenHourHint(date) {
+    const now = date instanceof Date ? date : new Date(date || Date.now());
+    const safeNow = Number.isNaN(now.getTime()) ? new Date() : now;
+    const minutes = minutesOfDay(safeNow);
+    const clock = formatClock(safeNow);
+
+    for (let i = 0; i < GOLDEN_WINDOWS.length; i += 1) {
+      const windowDef = GOLDEN_WINDOWS[i];
+      if (minutes >= windowDef.start && minutes < windowDef.end) {
+        const left = Math.max(1, Math.ceil(windowDef.end - minutes));
+        return {
+          status: 'golden',
+          windowId: windowDef.id,
+          windowLabel: windowRange(windowDef),
+          clock: clock,
+          minutesUntil: 0,
+          minutesLeft: left,
+          title: 'Đang trong giờ vàng đăng bài',
+          detail: 'Khung ' + windowDef.name.toLowerCase() + ' ' + windowRange(windowDef) + ' đang mở — đăng ngay khi deal đã được kiểm tra. Còn ' + formatDuration(left) + '.'
+        };
+      }
+    }
+
+    let next = null;
+    for (let i = 0; i < GOLDEN_WINDOWS.length; i += 1) {
+      const windowDef = GOLDEN_WINDOWS[i];
+      let startAbsolute = windowDef.start;
+      let isTomorrow = false;
+      if (minutes >= windowDef.start) {
+        startAbsolute += 1440;
+        isTomorrow = true;
+      }
+      if (!next || startAbsolute < next.startAbsolute) {
+        next = {
+          id: windowDef.id,
+          name: windowDef.name,
+          startAbsolute: startAbsolute,
+          isTomorrow: isTomorrow,
+          range: windowRange(windowDef)
+        };
+      }
+    }
+
+    const untilNext = next.startAbsolute - minutes;
+    const nextLabel = next.name.toLowerCase() + ' ' + next.range + (next.isTomorrow ? ' (ngày mai)' : '');
+
+    if (untilNext <= 45) {
+      return {
+        status: 'soon',
+        windowId: next.id,
+        windowLabel: next.range,
+        clock: clock,
+        minutesUntil: Math.ceil(untilNext),
+        minutesLeft: Math.ceil(untilNext),
+        title: 'Sắp đến giờ vàng đăng bài',
+        detail: 'Còn ' + formatDuration(untilNext) + ' nữa đến khung ' + nextLabel + '. Chuẩn bị sẵn bài viết và bình luận đầu tiên.'
+      };
+    }
+
+    return {
+      status: 'off',
+      windowId: next.id,
+      windowLabel: next.range,
+      clock: clock,
+      minutesUntil: Math.ceil(untilNext),
+      minutesLeft: null,
+      title: 'Chưa tới giờ vàng đăng bài',
+      detail: 'Khung gần nhất: ' + nextLabel + ' — còn ' + formatDuration(untilNext) + '. Cứ đăng nếu deal thật sự gấp.'
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+     Facebook composer
+     ------------------------------------------------------------------------ */
+
+  function sanitizeProductName(name) {
+    let text = String(name || '').replace(/\s+/g, ' ').trim();
+    // Loại mọi URL/domain lỡ bị dán vào tên sản phẩm để bài viết luôn sạch link.
+    text = text.replace(/\b(?:https?:\/\/|www\.)\S+/gi, ' ');
+    text = text.replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:vn|com|net|org|shop|me|ly|link|info|store|app|site)\b(?:\/\S*)?/gi, ' ');
+    text = text.replace(/\s+/g, ' ').trim();
+    return text || 'Sản phẩm Shopee';
+  }
+
+  function containsUrl(text) {
+    return /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:vn|com|net|org|shop|me|ly|link)\b/i.test(String(text || ''));
+  }
+
+  function generatePostText(data, evaluation) {
+    const result = evaluation || evaluateDeal(data.salePrice, data.marketPrice, data.strikePrice, data.shippingFee, data.voucherDiscount);
+    if (!result) {
+      return '';
+    }
+
+    const name = sanitizeProductName(data.productName);
+    const lines = [];
+    const claimed = result.claimedDiscount;
+    const trueDiscount = result.trueDiscount;
+    const savings = result.savings;
+
+    if (result.verdictKey === 'true-deal') {
+      lines.push('🔥 LỖI GIÁ THẬT — ' + name);
+    } else if (result.verdictKey === 'normal') {
+      lines.push('✅ GIẢM THƯỜNG — ĐÁNG THAM KHẢO: ' + name);
+    } else {
+      lines.push('⚠️ KHÔNG PHẢI DEAL — CẨN THẬN GIÁ ẢO: ' + name);
+    }
+
+    lines.push('');
+    lines.push('💰 Giá sale: ' + formatVnd(result.salePrice));
+    lines.push('🚚 Phí ship: +' + formatVnd(result.shippingFee));
+    lines.push('🎟️ Voucher: −' + formatVnd(result.voucherDiscount));
+    lines.push('💵 Giá cuối cùng: ' + formatVnd(result.finalPrice));
+    lines.push('📊 Giá thị trường: ' + formatVnd(result.marketPrice));
+
+    if (result.voucherCapped) {
+      lines.push('ℹ️ Voucher vượt giá trị đơn nên giá cuối cùng được giữ ở 0đ, không âm.');
+    }
+
+    if (result.verdictKey === 'no-deal') {
+      if (savings < 0) {
+        lines.push('❌ Giảm thật: ' + result.discountText + ' (đắt hơn thị trường ' + formatVnd(Math.abs(savings)) + ')');
+      } else if (savings > 0) {
+        lines.push('❌ Giảm thật: ' + result.discountText + ' (tiết kiệm ' + formatVnd(savings) + ')');
+      } else {
+        lines.push('❌ Giảm thật: ' + result.discountText + ' (không tiết kiệm)');
+      }
+    } else {
+      lines.push('📉 Giảm thật: ' + result.discountText + ' (tiết kiệm ' + formatVnd(savings) + ')');
+    }
+
+    if (claimed !== null) {
+      lines.push('🏷️ Giá gạch ngang Shopee: ' + formatVnd(result.strikePrice) + ' (giảm ' + formatPercent(claimed) + ' theo giá sale niêm yết).');
+    }
+
+    if (data.unitsSold > 0) {
+      lines.push('📦 Lượt bán tham khảo: ' + formatVndNumber(data.unitsSold) + '.');
+    }
+
+    lines.push('');
+
+    if (result.verdictKey === 'true-deal') {
+      if (claimed !== null && claimed + 5 < trueDiscount) {
+        lines.push('Giá gạch ngang chưa phản ánh hết mức giảm — mình đã đối chiếu giá thị trường ngoài Shopee trước khi chia sẻ.');
+      } else {
+        lines.push('Mình đã đối chiếu giá thị trường ngoài Shopee, không chỉ nhìn giá gạch ngang.');
+      }
+      lines.push('Link mua ở bình luận đầu tiên nhé! 👇');
+    } else if (result.verdictKey === 'normal') {
+      if (claimed !== null && claimed > trueDiscount + 5) {
+        lines.push('Giá gạch ngang trông giảm đậm hơn thực tế — mình đã đối chiếu giá thị trường ngoài Shopee.');
+      } else {
+        lines.push('Mình đã đối chiếu giá thị trường ngoài Shopee trước khi chia sẻ.');
+      }
+      lines.push('Link mua ở bình luận đầu tiên nhé! 👇');
+    } else if (savings < 0) {
+      lines.push('Giá gạch ngang không phản ánh giá thị trường. Mình đã kiểm tra trước khi mua — ai định chốt thì xem kỹ giá thị trường nhé!');
+    } else {
+      lines.push('Mức giảm quá nhỏ so với giá thị trường. Mình đã kiểm tra trước khi mua — ai định chốt thì xem kỹ giá thị trường nhé!');
+    }
+
+    return lines.join('\n');
+  }
+
+  function generateFirstComment(data, evaluation) {
+    const url = parseHttpUrl(data.shopeeUrl);
+    if (!url) {
+      return '';
+    }
+    const result = evaluation || evaluateDeal(data.salePrice, data.marketPrice, data.strikePrice, data.shippingFee, data.voucherDiscount);
+    const lead = result && result.verdictKey === 'no-deal'
+      ? '🔎 Xem sản phẩm (cân nhắc kỹ trước khi mua): '
+      : '🛒 Mua tại đây: ';
+    return lead + url.href + '\nLink tiếp thị liên kết — bạn không mất thêm phí.';
+  }
+
+  /* ------------------------------------------------------------------------
+     Verification checklist + ready-to-post gating
+     ------------------------------------------------------------------------ */
+
+  function defaultChecklist() {
+    const checklist = {};
+    CHECKLIST_ITEMS.forEach(function (item) {
+      checklist[item.key] = false;
+    });
+    return checklist;
+  }
+
+  function sanitizeChecklist(raw) {
+    const checklist = defaultChecklist();
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      CHECKLIST_ITEMS.forEach(function (item) {
+        checklist[item.key] = Boolean(raw[item.key]);
+      });
+    }
+    return checklist;
+  }
+
+  function validateChecklist(raw) {
+    if (raw === undefined || raw === null) {
+      return { ok: true, value: defaultChecklist() };
+    }
+    if (typeof raw !== 'object' || Array.isArray(raw)) {
+      return { ok: false, error: '"checklist" phải là object gồm 4 mục true/false.' };
+    }
+    const checklist = defaultChecklist();
+    for (let i = 0; i < CHECKLIST_ITEMS.length; i += 1) {
+      const key = CHECKLIST_ITEMS[i].key;
+      if (raw[key] === undefined) {
+        continue;
+      }
+      if (typeof raw[key] !== 'boolean') {
+        return { ok: false, error: '"checklist.' + key + '" phải là true hoặc false.' };
+      }
+      checklist[key] = raw[key];
+    }
+    return { ok: true, value: checklist };
+  }
+
+  function getChecklistCount(checklist) {
+    const safe = sanitizeChecklist(checklist);
+    return CHECKLIST_ITEMS.reduce(function (total, item) {
+      return total + (safe[item.key] ? 1 : 0);
+    }, 0);
+  }
+
+  function isChecklistComplete(checklist) {
+    return getChecklistCount(checklist) === CHECKLIST_ITEMS.length;
+  }
+
+  function getRemainingChecklist(checklist) {
+    const safe = sanitizeChecklist(checklist);
+    return CHECKLIST_ITEMS.filter(function (item) {
+      return !safe[item.key];
+    });
+  }
+
+  function getReadyState(checklist, options) {
+    const settings = options || {};
+    const safe = sanitizeChecklist(checklist);
+    const remaining = getRemainingChecklist(safe);
+    const complete = remaining.length === 0;
+    const hasEvaluation = Boolean(settings.hasEvaluation);
+    const hasExisting = Boolean(settings.hasExisting);
+    const dirty = Boolean(settings.dirty);
+    const persistedReady = Boolean(settings.persistedReady);
+    const isReady = complete && hasEvaluation && hasExisting && persistedReady && !dirty;
+
+    let status;
+    if (!complete) {
+      status = 'missing-items';
+    } else if (!hasEvaluation) {
+      status = 'no-deal';
+    } else if (isReady) {
+      status = 'ready';
+    } else if (persistedReady && hasExisting && dirty) {
+      status = 'needs-save';
+    } else {
+      status = 'can-mark';
+    }
+
+    let buttonMode = 'mark';
+    if (status === 'ready') {
+      buttonMode = 'unmark';
+    } else if (status === 'needs-save') {
+      buttonMode = 'save-and-mark';
+    }
+
+    return {
+      status: status,
+      complete: complete,
+      remaining: remaining,
+      checkedCount: getChecklistCount(safe),
+      isReady: isReady,
+      canMarkReady: complete && hasEvaluation,
+      buttonMode: buttonMode
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+     JSON export/import + merge
+     ------------------------------------------------------------------------ */
+
+  function isPlainObject(value) {
+    return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function isPositiveFiniteNumber(value) {
+    return typeof value === 'number' && Number.isFinite(value) && value > 0;
+  }
+
+  function readOptionalNonNegativeNumber(raw, key) {
+    if (raw[key] === undefined || raw[key] === null) {
+      return { ok: true, value: 0 };
+    }
+    if (typeof raw[key] !== 'number' || !Number.isFinite(raw[key]) || raw[key] < 0) {
+      return { ok: false, error: '"' + key + '" phải là số không âm.' };
+    }
+    return { ok: true, value: raw[key] };
+  }
+
+  function validateImportEntry(raw, index, now) {
+    const timestamp = typeof now === 'number' ? now : Date.now();
+    if (!isPlainObject(raw)) {
+      return { ok: false, error: 'mỗi deal phải là một object.' };
+    }
+
+    const productName = typeof raw.productName === 'string'
+      ? raw.productName.replace(/\s+/g, ' ').trim()
+      : '';
+    if (!productName) {
+      return { ok: false, error: 'thiếu hoặc sai kiểu "productName" (tên sản phẩm).' };
+    }
+    if (typeof raw.shopeeUrl !== 'string' || !parseHttpUrl(raw.shopeeUrl)) {
+      return { ok: false, error: '"shopeeUrl" phải là URL http(s) hợp lệ.' };
+    }
+    if (!isPositiveFiniteNumber(raw.salePrice)) {
+      return { ok: false, error: '"salePrice" phải là số lớn hơn 0.' };
+    }
+    if (!isPositiveFiniteNumber(raw.strikePrice)) {
+      return { ok: false, error: '"strikePrice" phải là số lớn hơn 0.' };
+    }
+    if (!isPositiveFiniteNumber(raw.marketPrice)) {
+      return { ok: false, error: '"marketPrice" phải là số lớn hơn 0.' };
+    }
+
+    const shippingResult = readOptionalNonNegativeNumber(raw, 'shippingFee');
+    if (!shippingResult.ok) {
+      return shippingResult;
+    }
+    const voucherResult = readOptionalNonNegativeNumber(raw, 'voucherDiscount');
+    if (!voucherResult.ok) {
+      return voucherResult;
+    }
+    const shippingFee = shippingResult.value;
+    const voucherDiscount = voucherResult.value;
+
+    let marketSourceUrl = '';
+    if (raw.marketSourceUrl !== undefined && raw.marketSourceUrl !== null) {
+      if (typeof raw.marketSourceUrl !== 'string') {
+        return { ok: false, error: '"marketSourceUrl" phải là chuỗi.' };
+      }
+      marketSourceUrl = raw.marketSourceUrl.trim();
+    }
+
+    let marketSourceDate = '';
+    if (raw.marketSourceDate !== undefined && raw.marketSourceDate !== null) {
+      if (typeof raw.marketSourceDate !== 'string') {
+        return { ok: false, error: '"marketSourceDate" phải là chuỗi.' };
+      }
+      marketSourceDate = raw.marketSourceDate.trim();
+      if (marketSourceDate && !parseDateOnly(marketSourceDate)) {
+        return { ok: false, error: '"marketSourceDate" phải có định dạng YYYY-MM-DD hợp lệ.' };
+      }
+    }
+
+    let unitsSold = 0;
+    if (raw.unitsSold !== undefined && raw.unitsSold !== null) {
+      if (typeof raw.unitsSold !== 'number' || !Number.isFinite(raw.unitsSold) || !Number.isInteger(raw.unitsSold) || raw.unitsSold < 0) {
+        return { ok: false, error: '"unitsSold" phải là số nguyên không âm.' };
+      }
+      unitsSold = raw.unitsSold;
+    }
+
+    let isDemo = false;
+    if (raw.isDemo !== undefined) {
+      if (typeof raw.isDemo !== 'boolean') {
+        return { ok: false, error: '"isDemo" phải là true hoặc false.' };
+      }
+      isDemo = raw.isDemo;
+    }
+
+    const checklistResult = validateChecklist(raw.checklist);
+    if (!checklistResult.ok) {
+      return { ok: false, error: checklistResult.error };
+    }
+    const checklist = checklistResult.value;
+
+    let readyToPost = false;
+    if (raw.readyToPost !== undefined) {
+      if (typeof raw.readyToPost !== 'boolean') {
+        return { ok: false, error: '"readyToPost" phải là true hoặc false.' };
+      }
+      readyToPost = raw.readyToPost;
+    }
+    readyToPost = readyToPost && isChecklistComplete(checklist);
+
+    let id = '';
+    if (raw.id !== undefined && raw.id !== null) {
+      if (typeof raw.id !== 'string') {
+        return { ok: false, error: '"id" phải là chuỗi.' };
+      }
+      id = raw.id.trim();
+    }
+    if (!id) {
+      id = createId();
+    }
+
+    let createdAt = timestamp;
+    if (raw.createdAt !== undefined) {
+      if (!isPositiveFiniteNumber(raw.createdAt)) {
+        return { ok: false, error: '"createdAt" phải là timestamp hợp lệ.' };
+      }
+      createdAt = raw.createdAt;
+    }
+
+    let updatedAt = createdAt;
+    if (raw.updatedAt !== undefined) {
+      if (!isPositiveFiniteNumber(raw.updatedAt)) {
+        return { ok: false, error: '"updatedAt" phải là timestamp hợp lệ.' };
+      }
+      updatedAt = raw.updatedAt;
+    }
+
+    let checkCount = 1;
+    if (raw.checkCount !== undefined) {
+      if (typeof raw.checkCount !== 'number' || !Number.isFinite(raw.checkCount) || !Number.isInteger(raw.checkCount) || raw.checkCount < 1) {
+        return { ok: false, error: '"checkCount" phải là số nguyên lớn hơn hoặc bằng 1.' };
+      }
+      checkCount = raw.checkCount;
+    }
+
+    let lastCheck = null;
+    if (raw.lastCheck !== undefined && raw.lastCheck !== null) {
+      if (!isPlainObject(raw.lastCheck)) {
+        return { ok: false, error: '"lastCheck" phải là object hoặc null.' };
+      }
+      if (typeof raw.lastCheck.trueDiscount !== 'number' || !Number.isFinite(raw.lastCheck.trueDiscount)) {
+        return { ok: false, error: '"lastCheck.trueDiscount" phải là số.' };
+      }
+      if (!raw.lastCheck.verdictKey || !VERDICT_META[raw.lastCheck.verdictKey]) {
+        return { ok: false, error: '"lastCheck.verdictKey" không hợp lệ.' };
+      }
+      lastCheck = {
+        salePrice: typeof raw.lastCheck.salePrice === 'number' && Number.isFinite(raw.lastCheck.salePrice) ? raw.lastCheck.salePrice : 0,
+        shippingFee: typeof raw.lastCheck.shippingFee === 'number' && Number.isFinite(raw.lastCheck.shippingFee) && raw.lastCheck.shippingFee >= 0 ? raw.lastCheck.shippingFee : 0,
+        voucherDiscount: typeof raw.lastCheck.voucherDiscount === 'number' && Number.isFinite(raw.lastCheck.voucherDiscount) && raw.lastCheck.voucherDiscount >= 0 ? raw.lastCheck.voucherDiscount : 0,
+        finalPrice: typeof raw.lastCheck.finalPrice === 'number' && Number.isFinite(raw.lastCheck.finalPrice) && raw.lastCheck.finalPrice >= 0 ? raw.lastCheck.finalPrice : 0,
+        marketPrice: typeof raw.lastCheck.marketPrice === 'number' && Number.isFinite(raw.lastCheck.marketPrice) ? raw.lastCheck.marketPrice : 0,
+        strikePrice: typeof raw.lastCheck.strikePrice === 'number' && Number.isFinite(raw.lastCheck.strikePrice) ? raw.lastCheck.strikePrice : 0,
+        trueDiscount: raw.lastCheck.trueDiscount,
+        verdictKey: raw.lastCheck.verdictKey,
+        checkedAt: typeof raw.lastCheck.checkedAt === 'number' && Number.isFinite(raw.lastCheck.checkedAt) ? raw.lastCheck.checkedAt : updatedAt
+      };
+    }
+
+    return {
+      ok: true,
+      entry: {
+        id: id,
+        isDemo: isDemo,
+        productName: productName,
+        shopeeUrl: raw.shopeeUrl.trim(),
+        salePrice: raw.salePrice,
+        shippingFee: shippingFee,
+        voucherDiscount: voucherDiscount,
+        strikePrice: raw.strikePrice,
+        marketPrice: raw.marketPrice,
+        marketSourceUrl: marketSourceUrl,
+        marketSourceDate: marketSourceDate,
+        unitsSold: unitsSold,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        checkCount: checkCount,
+        lastCheck: lastCheck,
+        checklist: checklist,
+        readyToPost: readyToPost
+      }
+    };
+  }
+
+  function parseImportJson(text, now) {
+    const timestamp = typeof now === 'number' ? now : Date.now();
+    if (typeof text !== 'string' || !text.trim()) {
+      return { ok: false, error: 'File rỗng hoặc không đọc được nội dung.' };
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (error) {
+      return { ok: false, error: 'File không phải JSON hợp lệ. Hãy chọn file .json được xuất từ DealCheck VN.' };
+    }
+
+    let rawEntries;
+    if (Array.isArray(parsed)) {
+      rawEntries = parsed;
+    } else if (isPlainObject(parsed) && Array.isArray(parsed.entries)) {
+      if (parsed.version !== undefined) {
+        if (typeof parsed.version !== 'number' || !Number.isInteger(parsed.version) || parsed.version < 1) {
+          return { ok: false, error: 'Phiên bản file JSON không hợp lệ.' };
+        }
+        if (parsed.version > EXPORT_VERSION) {
+          return { ok: false, error: 'File được tạo bởi phiên bản mới hơn (' + parsed.version + '). Hãy cập nhật DealCheck VN trước khi nhập.' };
+        }
+      }
+      rawEntries = parsed.entries;
+    } else {
+      return { ok: false, error: 'File không đúng định dạng: cần một mảng deal hoặc object có trường "entries".' };
+    }
+
+    const entries = [];
+    for (let index = 0; index < rawEntries.length; index += 1) {
+      const result = validateImportEntry(rawEntries[index], index, timestamp);
+      if (!result.ok) {
+        return { ok: false, error: 'File không hợp lệ: deal #' + (index + 1) + ' — ' + result.error };
+      }
+      entries.push(result.entry);
+    }
+
+    return { ok: true, entries: entries, rawCount: rawEntries.length };
+  }
+
+  function entrySignature(entry) {
+    const checklist = sanitizeChecklist(entry && entry.checklist);
+    return JSON.stringify([
+      String((entry && entry.productName) || '').replace(/\s+/g, ' ').trim(),
+      String((entry && entry.shopeeUrl) || '').trim(),
+      Number(entry && entry.salePrice) || 0,
+      Math.max(0, Number(entry && entry.shippingFee) || 0),
+      Math.max(0, Number(entry && entry.voucherDiscount) || 0),
+      Number(entry && entry.strikePrice) || 0,
+      Number(entry && entry.marketPrice) || 0,
+      String((entry && entry.marketSourceUrl) || '').trim(),
+      String((entry && entry.marketSourceDate) || '').trim(),
+      Math.max(0, Math.round(Number(entry && entry.unitsSold) || 0)),
+      Boolean(entry && entry.isDemo),
+      CHECKLIST_ITEMS.map(function (item) { return Boolean(checklist[item.key]); })
+    ]);
+  }
+
+  function toExportEntry(entry) {
+    const checklist = sanitizeChecklist(entry && entry.checklist);
+    const createdAt = Number(entry && entry.createdAt) || Date.now();
+    const updatedAt = Number(entry && entry.updatedAt) || createdAt;
+    let lastCheck = null;
+    if (entry && isPlainObject(entry.lastCheck) && typeof entry.lastCheck.trueDiscount === 'number' && VERDICT_META[entry.lastCheck.verdictKey]) {
+      lastCheck = {
+        salePrice: Number(entry.lastCheck.salePrice) || 0,
+        shippingFee: Math.max(0, Number(entry.lastCheck.shippingFee) || 0),
+        voucherDiscount: Math.max(0, Number(entry.lastCheck.voucherDiscount) || 0),
+        finalPrice: Math.max(0, Number(entry.lastCheck.finalPrice) || 0),
+        marketPrice: Number(entry.lastCheck.marketPrice) || 0,
+        strikePrice: Number(entry.lastCheck.strikePrice) || 0,
+        trueDiscount: entry.lastCheck.trueDiscount,
+        verdictKey: entry.lastCheck.verdictKey,
+        checkedAt: Number(entry.lastCheck.checkedAt) || updatedAt
+      };
+    }
+    return {
+      id: String((entry && entry.id) || createId()),
+      isDemo: Boolean(entry && entry.isDemo),
+      productName: String((entry && entry.productName) || ''),
+      shopeeUrl: String((entry && entry.shopeeUrl) || ''),
+      salePrice: Number(entry && entry.salePrice) || 0,
+      shippingFee: Math.max(0, Number(entry && entry.shippingFee) || 0),
+      voucherDiscount: Math.max(0, Number(entry && entry.voucherDiscount) || 0),
+      strikePrice: Number(entry && entry.strikePrice) || 0,
+      marketPrice: Number(entry && entry.marketPrice) || 0,
+      marketSourceUrl: String((entry && entry.marketSourceUrl) || ''),
+      marketSourceDate: parseDateOnly(entry && entry.marketSourceDate) ? String(entry.marketSourceDate).trim() : '',
+      unitsSold: Math.max(0, Math.round(Number(entry && entry.unitsSold) || 0)),
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      checkCount: Math.max(1, Math.round(Number(entry && entry.checkCount) || 1)),
+      lastCheck: lastCheck,
+      checklist: checklist,
+      readyToPost: Boolean(entry && entry.readyToPost) && isChecklistComplete(checklist)
+    };
+  }
+
+  function buildExportPayload(history, now) {
+    const timestamp = typeof now === 'number' ? now : Date.now();
+    return {
+      app: EXPORT_APP,
+      version: EXPORT_VERSION,
+      exportedAt: new Date(timestamp).toISOString(),
+      entries: (Array.isArray(history) ? history : []).map(toExportEntry)
+    };
+  }
+
+  function exportFileName(now) {
+    const date = now instanceof Date ? now : new Date(typeof now === 'number' ? now : Date.now());
+    return 'dealcheck-vn-history-' + date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate()) + '.json';
+  }
+
+  function copyEntry(entry) {
+    return Object.assign({}, entry, {
+      checklist: sanitizeChecklist(entry && entry.checklist),
+      lastCheck: entry && entry.lastCheck ? Object.assign({}, entry.lastCheck) : null
+    });
+  }
+
+  function mergeImportedHistory(existingHistory, importedEntries) {
+    const merged = (Array.isArray(existingHistory) ? existingHistory : []).map(copyEntry);
+    const signatureToIndex = new Map();
+    const usedIds = new Set();
+
+    merged.forEach(function (entry, index) {
+      usedIds.add(entry.id);
+      const signature = entrySignature(entry);
+      if (!signatureToIndex.has(signature)) {
+        signatureToIndex.set(signature, index);
+      }
+    });
+
+    let added = 0;
+    let duplicates = 0;
+
+    (Array.isArray(importedEntries) ? importedEntries : []).forEach(function (rawImported) {
+      const imported = copyEntry(rawImported);
+      imported.checklist = sanitizeChecklist(imported.checklist);
+      imported.readyToPost = Boolean(imported.readyToPost) && isChecklistComplete(imported.checklist);
+      const signature = entrySignature(imported);
+
+      if (signatureToIndex.has(signature)) {
+        const existingIndex = signatureToIndex.get(signature);
+        if (imported.readyToPost && isChecklistComplete(merged[existingIndex].checklist)) {
+          merged[existingIndex].readyToPost = true;
+        }
+        duplicates += 1;
+        return;
+      }
+
+      if (!imported.id || usedIds.has(imported.id)) {
+        do {
+          imported.id = createId();
+        } while (usedIds.has(imported.id));
+      }
+      usedIds.add(imported.id);
+      merged.push(imported);
+      signatureToIndex.set(signature, merged.length - 1);
+      added += 1;
+    });
+
+    merged.sort(function (a, b) {
+      return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+    });
+
+    return { history: merged, added: added, duplicates: duplicates };
+  }
+
+  /* ------------------------------------------------------------------------
+     Storage + data normalization
+     ------------------------------------------------------------------------ */
+
+  function safeStorageGet(key) {
+    try {
+      return global.localStorage.getItem(key);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, value) {
+    try {
+      global.localStorage.setItem(key, value);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function normalizeEntry(raw) {
+    if (!raw || typeof raw !== 'object') {
+      return null;
+    }
+    const salePrice = toNumber(raw.salePrice);
+    const marketPrice = toNumber(raw.marketPrice);
+    if (!raw.id || !(salePrice > 0) || !(marketPrice > 0)) {
+      return null;
+    }
+    const createdAt = Number(raw.createdAt) || Date.now();
+    const updatedAt = Number(raw.updatedAt) || createdAt;
+    const checklist = sanitizeChecklist(raw.checklist);
+    const sourceDateParsed = parseDateOnly(raw.marketSourceDate);
+    return {
+      id: String(raw.id),
+      isDemo: Boolean(raw.isDemo),
+      productName: String(raw.productName || ''),
+      shopeeUrl: String(raw.shopeeUrl || ''),
+      salePrice: salePrice,
+      shippingFee: Math.max(0, toNumber(raw.shippingFee)),
+      voucherDiscount: Math.max(0, toNumber(raw.voucherDiscount)),
+      strikePrice: Math.max(0, toNumber(raw.strikePrice)),
+      marketPrice: marketPrice,
+      marketSourceUrl: String(raw.marketSourceUrl || ''),
+      marketSourceDate: sourceDateParsed ? sourceDateParsed.text : '',
+      unitsSold: Math.max(0, Math.round(toNumber(raw.unitsSold))),
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      checkCount: Math.max(1, Math.round(toNumber(raw.checkCount)) || 1),
+      lastCheck: raw.lastCheck && typeof raw.lastCheck === 'object' ? raw.lastCheck : null,
+      checklist: checklist,
+      readyToPost: Boolean(raw.readyToPost) && isChecklistComplete(checklist)
+    };
+  }
+
+  function loadStoredHistory() {
+    const raw = safeStorageGet(STORAGE_KEY);
+    if (!raw) {
+      return [];
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        return [];
+      }
+      return parsed.map(normalizeEntry).filter(Boolean);
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function makeDemoEntries(now) {
+    return DEMO_DEALS.map(function (demo, index) {
+      const timestamp = now - DEMO_AGE_MS[index];
+      return {
+        id: demo.id,
+        isDemo: true,
+        productName: demo.productName,
+        shopeeUrl: demo.shopeeUrl,
+        salePrice: demo.salePrice,
+        shippingFee: demo.shippingFee,
+        voucherDiscount: demo.voucherDiscount,
+        strikePrice: demo.strikePrice,
+        marketPrice: demo.marketPrice,
+        marketSourceUrl: demo.marketSourceUrl,
+        marketSourceDate: dateOnlyOffset(now, -DEMO_SOURCE_AGE_DAYS[index]),
+        unitsSold: demo.unitsSold,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+        checkCount: 1,
+        lastCheck: null,
+        checklist: defaultChecklist(),
+        readyToPost: false
+      };
+    });
+  }
+
+  function validateData(data) {
+    const errors = {};
+    if (!data.productName) {
+      errors.productName = 'Nhập tên sản phẩm.';
+    }
+    if (!parseHttpUrl(data.shopeeUrl)) {
+      errors.shopeeUrl = 'Dán link Shopee hoặc link affiliate hợp lệ (bắt đầu bằng http:// hoặc https://).';
+    }
+    if (!(data.salePrice > 0)) {
+      errors.salePrice = 'Nhập giá sale lớn hơn 0.';
+    }
+    if (data.shippingFee !== undefined && (typeof data.shippingFee !== 'number' || !Number.isFinite(data.shippingFee) || data.shippingFee < 0)) {
+      errors.shippingFee = 'Phí ship cần là số không âm.';
+    }
+    if (data.voucherDiscount !== undefined && (typeof data.voucherDiscount !== 'number' || !Number.isFinite(data.voucherDiscount) || data.voucherDiscount < 0)) {
+      errors.voucherDiscount = 'Voucher cần là số không âm.';
+    }
+    if (!(data.strikePrice > 0)) {
+      errors.strikePrice = 'Nhập giá gạch ngang lớn hơn 0.';
+    }
+    if (!(data.marketPrice > 0)) {
+      errors.marketPrice = 'Nhập giá thị trường lớn hơn 0.';
+    }
+    const sourceDate = typeof data.marketSourceDate === 'string' ? data.marketSourceDate.trim() : data.marketSourceDate;
+    if (sourceDate !== undefined && sourceDate !== null && sourceDate !== '' && !parseDateOnly(sourceDate)) {
+      errors.marketSourceDate = 'Ngày nguồn giá cần có định dạng YYYY-MM-DD hợp lệ.';
+    }
+    if (!Number.isInteger(data.unitsSold) || data.unitsSold < 0) {
+      errors.unitsSold = 'Lượt bán cần là số nguyên không âm.';
+    }
+    return errors;
+  }
+
+  function serializeData(data) {
+    return JSON.stringify([
+      data.shopeeUrl,
+      data.productName,
+      data.salePrice,
+      Math.max(0, Number(data.shippingFee) || 0),
+      Math.max(0, Number(data.voucherDiscount) || 0),
+      data.strikePrice,
+      data.marketPrice,
+      data.marketSourceUrl,
+      String(data.marketSourceDate || '').trim(),
+      data.unitsSold
+    ]);
+  }
+
+  /* ------------------------------------------------------------------------
+     App state + DOM
+     ------------------------------------------------------------------------ */
+
+  const state = {
+    history: [],
+    editingId: null,
+    loadSource: null, // 'demo' | 'history' | null
+    loadedSnapshot: null,
+    historyFilter: 'all',
+    showErrors: false,
+    composerPost: '',
+    composerComment: '',
+    checklist: defaultChecklist(),
+    readyToPost: false,
+    storageOk: true,
+    goldenTimer: null,
+    toastTimer: null,
+    importFeedbackTimer: null
+  };
+
+  let dom = {};
+
+  function cacheDom() {
+    const ids = [
+      'navHistoryCount', 'demoButtons', 'dealForm', 'formPanel',
+      'contextBanner', 'contextBannerText', 'contextBannerAction',
+      'shopeeUrl', 'productName', 'salePrice', 'shippingFee', 'voucherDiscount', 'strikePrice', 'marketPrice',
+      'unitsSold', 'marketSourceUrl', 'marketSourceDate',
+      'err-shopeeUrl', 'err-productName', 'err-salePrice', 'err-shippingFee', 'err-voucherDiscount', 'err-strikePrice',
+      'err-marketPrice', 'err-marketSourceDate', 'err-unitsSold',
+      'sourceHelper', 'formMessage', 'submitBtn', 'submitLabel', 'newCheckBtn',
+      'resultContent', 'goldenCard', 'goldenTitle', 'goldenDetail', 'goldenClock',
+      'composerAlert', 'postText', 'postMeta', 'copyPostBtn',
+      'commentText', 'commentMeta', 'copyCommentBtn',
+      'checklistCard', 'checklistProgress', 'checklistGrid', 'readyBar', 'readyStatus',
+      'readyBtn', 'readyBtnLabel',
+      'historyCount', 'restoreDemoBtn', 'historyFilters', 'storageNotice',
+      'exportBtn', 'importBtn', 'importFileInput', 'importFeedback',
+      'historyGrid', 'toastRegion', 'year'
+    ];
+    dom = {};
+    ids.forEach(function (id) {
+      dom[id] = document.getElementById(id);
+    });
+  }
+
+  function readForm() {
+    return {
+      shopeeUrl: dom.shopeeUrl.value.trim(),
+      productName: dom.productName.value.replace(/\s+/g, ' ').trim(),
+      salePrice: toNumber(dom.salePrice.value),
+      shippingFee: toNumber(dom.shippingFee.value),
+      voucherDiscount: toNumber(dom.voucherDiscount.value),
+      strikePrice: toNumber(dom.strikePrice.value),
+      marketPrice: toNumber(dom.marketPrice.value),
+      marketSourceUrl: dom.marketSourceUrl.value.trim(),
+      marketSourceDate: dom.marketSourceDate.value.trim(),
+      unitsSold: toNumber(dom.unitsSold.value)
+    };
+  }
+
+  function fillForm(data) {
+    dom.shopeeUrl.value = data.shopeeUrl || '';
+    dom.productName.value = data.productName || '';
+    dom.salePrice.value = data.salePrice > 0 ? formatVndNumber(data.salePrice) : '';
+    dom.shippingFee.value = data.shippingFee > 0 ? formatVndNumber(data.shippingFee) : '';
+    dom.voucherDiscount.value = data.voucherDiscount > 0 ? formatVndNumber(data.voucherDiscount) : '';
+    dom.strikePrice.value = data.strikePrice > 0 ? formatVndNumber(data.strikePrice) : '';
+    dom.marketPrice.value = data.marketPrice > 0 ? formatVndNumber(data.marketPrice) : '';
+    dom.marketSourceUrl.value = data.marketSourceUrl || '';
+    dom.marketSourceDate.value = parseDateOnly(data.marketSourceDate) ? data.marketSourceDate.trim() : '';
+    dom.unitsSold.value = data.unitsSold > 0 ? formatVndNumber(data.unitsSold) : '';
+  }
+
+  function isDirty(data) {
+    return !state.loadedSnapshot || serializeData(data) !== state.loadedSnapshot;
+  }
+
+  function getEditingEntry() {
+    if (!state.editingId) {
+      return null;
+    }
+    return state.history.find(function (entry) {
+      return entry.id === state.editingId;
+    }) || null;
+  }
+
+  function persistHistory() {
+    const ok = safeStorageSet(STORAGE_KEY, JSON.stringify(state.history));
+    state.storageOk = ok;
+    if (dom.storageNotice) {
+      dom.storageNotice.hidden = ok;
+    }
+    return ok;
+  }
+
+  function prefersReducedMotion() {
+    return Boolean(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function scrollToForm(pulse) {
+    if (!dom.formPanel) {
+      return;
+    }
+    dom.formPanel.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start'
+    });
+    if (pulse) {
+      dom.formPanel.classList.remove('is-pulsing');
+      void dom.formPanel.offsetWidth;
+      dom.formPanel.classList.add('is-pulsing');
+      global.setTimeout(function () {
+        dom.formPanel.classList.remove('is-pulsing');
+      }, 900);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Form rendering
+     ------------------------------------------------------------------------ */
+
+  function renderFieldErrors(errors) {
+    let count = 0;
+    FIELD_ORDER.forEach(function (field) {
+      const input = dom[field.inputId];
+      const errorElement = dom[field.errId];
+      const message = state.showErrors ? (errors[field.key] || '') : '';
+      if (message) {
+        count += 1;
+      }
+      errorElement.textContent = message;
+      const wrapper = input.closest('.field');
+      if (wrapper) {
+        wrapper.classList.toggle('has-error', Boolean(message));
+      }
+      input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    });
+
+    if (state.showErrors && count > 0) {
+      dom.formMessage.hidden = false;
+      dom.formMessage.textContent = 'Còn ' + count + ' thông tin cần bổ sung trước khi lưu. Kiểm tra các ô được đánh dấu đỏ.';
+    } else {
+      dom.formMessage.hidden = true;
+      dom.formMessage.textContent = '';
+    }
+  }
+
+  function updateContextBanner(data) {
+    const existing = state.editingId
+      ? state.history.find(function (entry) { return entry.id === state.editingId; })
+      : null;
+    const name = data.productName || 'Deal chưa đặt tên';
+
+    if (state.loadSource === 'demo') {
+      dom.contextBanner.hidden = false;
+      dom.contextBanner.className = 'context-banner';
+      dom.contextBannerText.innerHTML = '<strong>Dữ liệu demo.</strong> “' + escapeHtml(name) + '” — giá minh họa để thử công cụ. ' + (existing ? 'Sửa giá để xem verdict cập nhật.' : 'Bấm lưu để thêm lại deal demo vào lịch sử.');
+      return;
+    }
+
+    if (existing && state.loadSource === 'history') {
+      dom.contextBanner.hidden = false;
+      dom.contextBanner.className = 'context-banner context-banner--history';
+      const prefix = existing.isDemo ? '<strong>Dữ liệu demo.</strong> ' : '';
+      const message = isDirty(data)
+        ? 'Đang kiểm tra lại: “' + escapeHtml(name) + '”. Cập nhật giá rồi bấm lưu để ghi kết quả mới.'
+        : 'Đang mở deal trong lịch sử: “' + escapeHtml(name) + '”. Sửa bất kỳ thông tin nào để kiểm tra lại.';
+      dom.contextBannerText.innerHTML = prefix + message;
+      return;
+    }
+
+    dom.contextBanner.hidden = true;
+    dom.contextBanner.className = 'context-banner';
+    dom.contextBannerText.textContent = '';
+  }
+
+  function updateDemoButtons() {
+    const activeId = state.loadSource === 'demo' ? state.editingId : null;
+    dom.demoButtons.querySelectorAll('[data-demo-id]').forEach(function (button) {
+      const isActive = button.dataset.demoId === activeId;
+      button.classList.toggle('is-active', isActive);
+      button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+  }
+
+  function updateSourceHelper(data) {
+    const raw = data.marketSourceUrl.trim();
+    const url = parseHttpUrl(raw);
+    let className = 'field-help';
+    let message;
+
+    if (!raw) {
+      message = 'Dùng link từ trang bán lẻ ngoài Shopee. Thiếu link vẫn tính được nhưng sẽ có cảnh báo.';
+    } else if (!url) {
+      className += ' is-bad';
+      message = 'URL chưa hợp lệ — cần bắt đầu bằng http:// hoặc https://.';
+    } else if (isShopeeHost(url.hostname)) {
+      className += ' is-bad';
+      message = 'Đây là link Shopee. Hãy dùng nguồn bán lẻ khác để đối chiếu.';
+    } else {
+      className += ' is-ok';
+      const domain = getDomain(url);
+      const label = SOURCE_LABELS[domain];
+      message = 'Nguồn ngoài Shopee hợp lệ: ' + (label ? label + ' (' + domain + ')' : domain) + '. App không tự đọc giá từ link này.';
+    }
+
+    dom.sourceHelper.className = className;
+    dom.sourceHelper.textContent = message;
+  }
+
+  function updateSubmitState(data) {
+    const existing = state.editingId
+      ? state.history.find(function (entry) { return entry.id === state.editingId; })
+      : null;
+
+    if (existing && !isDirty(data)) {
+      dom.submitBtn.disabled = true;
+      dom.submitLabel.textContent = existing.isDemo && state.loadSource === 'demo'
+        ? 'Đã lưu deal demo'
+        : 'Đã lưu — không có thay đổi';
+      dom.submitBtn.title = 'Thay đổi ít nhất một thông tin để lưu cập nhật.';
+      return;
+    }
+
+    dom.submitBtn.disabled = false;
+    dom.submitBtn.title = '';
+    if (existing) {
+      dom.submitLabel.textContent = 'Lưu kết quả cập nhật';
+    } else if (state.loadSource === 'demo') {
+      dom.submitLabel.textContent = 'Lưu deal demo';
+    } else {
+      dom.submitLabel.textContent = 'Lưu vào lịch sử';
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Result rendering
+     ------------------------------------------------------------------------ */
+
+  function renderPlaceholder(data) {
+    const hasSale = data.salePrice > 0;
+    const hasMarket = data.marketPrice > 0;
+    const isHalfway = hasSale !== hasMarket;
+    const title = isHalfway ? 'Cần thêm một con số' : 'Chưa có gì để phán xét';
+    const description = isHalfway
+      ? 'Nhập đủ giá sale và giá thị trường để tính giá cuối cùng, mức giảm thật cùng verdict.'
+      : 'Nhập giá sale, phí ship, voucher và giá thị trường để xem giá cuối cùng, mức giảm thật, verdict và cảnh báo. Hoặc chọn một deal demo ở phía trên.';
+
+    dom.resultContent.innerHTML =
+      '<div class="result-placeholder">' +
+        '<div class="placeholder-art" aria-hidden="true">' + icon('receipt', 38) + '</div>' +
+        '<p class="eyebrow">02 · Kết quả kiểm tra</p>' +
+        '<h2>' + title + '</h2>' +
+        '<p>' + description + '</p>' +
+        '<div class="placeholder-rules" aria-label="Quy tắc verdict">' +
+          '<span><i class="dot dot-true" aria-hidden="true"></i> ≥ 40% · Lỗi giá thật</span>' +
+          '<span><i class="dot dot-normal" aria-hidden="true"></i> 10–39% · Giảm thường</span>' +
+          '<span><i class="dot dot-bad" aria-hidden="true"></i> &lt; 10% · Không phải deal</span>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderPriceBreakdown(evaluation) {
+    const note = evaluation.voucherCapped
+      ? 'Voucher lớn hơn giá sale + phí ship nên giá cuối cùng được giữ ở 0đ, không âm. Verdict vẫn so giá cuối cùng với giá thị trường.'
+      : 'Verdict và mức giảm thật được tính từ giá cuối cùng so với giá thị trường.';
+    return '<div class="price-breakdown" aria-label="Cách tính giá cuối cùng">' +
+      '<div class="price-breakdown-title">Cách tính giá cuối cùng</div>' +
+      '<div class="price-breakdown-rows">' +
+        '<div class="price-breakdown-row"><span>Giá sale</span><strong>' + formatVnd(evaluation.salePrice) + '</strong></div>' +
+        '<div class="price-breakdown-row"><span>Phí ship</span><strong>+' + formatVnd(evaluation.shippingFee) + '</strong></div>' +
+        '<div class="price-breakdown-row"><span>Voucher</span><strong>−' + formatVnd(evaluation.voucherDiscount) + '</strong></div>' +
+        '<div class="price-breakdown-row is-total"><span>Giá cuối cùng</span><strong>' + formatVnd(evaluation.finalPrice) + '</strong></div>' +
+      '</div>' +
+      '<p class="price-breakdown-note' + (evaluation.voucherCapped ? ' is-warning' : '') + '">' + escapeHtml(note) + '</p>' +
+    '</div>';
+  }
+
+  function renderResult(data, evaluation) {
+    if (!evaluation) {
+      renderPlaceholder(data);
+      return;
+    }
+
+    const meta = VERDICT_META[evaluation.verdictKey];
+    const warnings = getWarnings(data);
+    const existing = state.editingId
+      ? state.history.find(function (entry) { return entry.id === state.editingId; })
+      : null;
+    const isDemo = state.loadSource === 'demo' || Boolean(existing && existing.isDemo);
+    const productName = data.productName || 'Sản phẩm chưa đặt tên';
+    const reason = buildVerdictReason(evaluation);
+    const savings = evaluation.savings;
+    const priceBreakdownHtml = renderPriceBreakdown(evaluation);
+
+    let savingsText;
+    if (savings > 0) {
+      savingsText = 'Tiết kiệm ' + formatVnd(savings);
+    } else if (savings < 0) {
+      savingsText = 'Đắt hơn thị trường ' + formatVnd(Math.abs(savings));
+    } else {
+      savingsText = 'Không tiết kiệm so với thị trường';
+    }
+
+    let strikeHtml = '';
+    if (evaluation.claimedDiscount !== null) {
+      const claimed = evaluation.claimedDiscount;
+      const trueDiscount = evaluation.trueDiscount;
+      let insight = 'Giá gạch ngang khá sát giá thị trường.';
+      if (claimed - trueDiscount >= 5) {
+        insight = 'Giá gạch ngang đang vẽ mức giảm đẹp hơn thực tế.';
+      } else if (trueDiscount - claimed >= 5) {
+        insight = 'Giá thị trường còn cao hơn giá gạch ngang — mức giảm thật tốt hơn niêm yết.';
+      }
+      const claimedTag = claimed > 0 ? '-' + formatPercent(claimed) : formatPercent(claimed);
+      const claimedWidth = clamp(claimed, 0, 100).toFixed(1);
+      const trueWidth = clamp(trueDiscount, 0, 100).toFixed(1);
+
+      strikeHtml =
+        '<div class="strike-box">' +
+          '<div class="strike-head">' +
+            '<span>Giá gạch ngang nói gì?</span>' +
+            '<strong>' + escapeHtml(insight) + '</strong>' +
+          '</div>' +
+          '<div class="compare-grid">' +
+            '<div class="compare-item">' +
+              '<span class="compare-label">Shopee gạch ngang</span>' +
+              '<div class="compare-price"><s>' + formatVnd(evaluation.strikePrice) + '</s><em class="compare-tag">' + claimedTag + '</em></div>' +
+              '<div class="compare-bar"><i style="width:' + claimedWidth + '%"></i></div>' +
+            '</div>' +
+            '<span class="compare-arrow" aria-hidden="true">→</span>' +
+            '<div class="compare-item">' +
+              '<span class="compare-label">Theo giá cuối cùng</span>' +
+              '<div class="compare-price"><span>' + formatVnd(evaluation.marketPrice) + '</span><em class="compare-tag is-tone">' + evaluation.discountText + '</em></div>' +
+              '<div class="compare-bar is-tone"><i style="width:' + trueWidth + '%"></i></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    const sourceUrl = parseHttpUrl(data.marketSourceUrl);
+    const sourceDateLabel = formatSourceDate(data.marketSourceDate);
+    let sourceOkHtml = '';
+    if (sourceUrl && !isShopeeHost(sourceUrl.hostname)) {
+      const domain = getDomain(sourceUrl);
+      const label = SOURCE_LABELS[domain] || domain;
+      const sourceLabel = label !== domain ? label + ' · ' + domain : domain;
+      sourceOkHtml =
+        '<div class="source-ok">' +
+          '<span class="source-icon" aria-hidden="true">' + icon('shieldCheck', 16) + '</span>' +
+          '<div class="source-copy">' +
+            '<span>Nguồn đối chiếu ngoài Shopee' + (sourceDateLabel ? ' · Ngày nguồn ' + escapeHtml(sourceDateLabel) : '') + '</span>' +
+            '<a href="' + escapeHtml(sourceUrl.href) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(sourceLabel) + ' ' + icon('external', 12) + '</a>' +
+          '</div>' +
+        '</div>';
+    }
+
+    let warningsHtml = '';
+    if (warnings.length > 0) {
+      warningsHtml =
+        '<div class="warnings" role="list" aria-label="Cảnh báo kiểm tra">' +
+          '<div class="warnings-head">' + icon('alert', 15) + '<span>' + warnings.length + ' cảnh báo cần xem lại</span></div>' +
+          warnings.map(function (warning) {
+            return '<div class="warning-item" role="listitem"><div><strong>' + escapeHtml(warning.title) + '</strong><span>' + escapeHtml(warning.message) + '</span></div></div>';
+          }).join('') +
+        '</div>';
+    }
+
+    dom.resultContent.innerHTML =
+      '<div class="result-card result-card--' + evaluation.tone + '">' +
+        '<div class="result-top">' +
+          '<div class="result-title-wrap">' +
+            '<div class="result-kicker"><span class="step-num step-num--sm" aria-hidden="true">02</span><span class="eyebrow">Kết quả kiểm tra</span></div>' +
+            '<h2 class="' + (data.productName ? '' : 'is-untitled') + '">' + escapeHtml(productName) + '</h2>' +
+            '<div class="result-meta">' +
+              (isDemo ? '<span class="demo-chip">Dữ liệu demo</span>' : '') +
+              (data.unitsSold > 0 ? '<span class="meta-chip">' + icon('box', 12) + ' ' + formatVndNumber(data.unitsSold) + ' lượt bán</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<span class="verdict-badge verdict-badge--' + evaluation.tone + '">' + icon(meta.icon, 14) + ' ' + meta.label + '</span>' +
+        '</div>' +
+        '<div class="result-hero">' +
+          '<p class="metric-label">Mức giảm thật — giá cuối cùng so với giá thị trường</p>' +
+          '<div class="discount-value">' + evaluation.discountText + '</div>' +
+          '<div class="savings-pill">' + icon(savings >= 0 ? 'check' : 'alert', 14) + ' ' + escapeHtml(savingsText) + '</div>' +
+        '</div>' +
+        '<p class="verdict-reason">' + escapeHtml(reason) + '</p>' +
+        priceBreakdownHtml +
+        '<div class="metric-grid">' +
+          '<div class="metric-box"><span>Giá cuối cùng</span><strong>' + formatVnd(evaluation.finalPrice) + '</strong></div>' +
+          '<div class="metric-box"><span>Giá thị trường</span><strong>' + formatVnd(evaluation.marketPrice) + '</strong></div>' +
+          '<div class="metric-box' + (savings < 0 ? ' is-negative' : '') + '"><span>Tiết kiệm thật</span><strong>' + formatVnd(savings) + '</strong></div>' +
+        '</div>' +
+        strikeHtml +
+        sourceOkHtml +
+        warningsHtml +
+      '</div>';
+  }
+
+  /* ------------------------------------------------------------------------
+     Composer rendering + copy
+     ------------------------------------------------------------------------ */
+
+  function resetCopyButton(button) {
+    if (!button) {
+      return;
+    }
+    if (button._copyTimer) {
+      global.clearTimeout(button._copyTimer);
+      button._copyTimer = null;
+    }
+    button.classList.remove('is-copied');
+    const label = button.querySelector('.btn-label');
+    if (label) {
+      label.textContent = button.dataset.label || 'Sao chép';
+    }
+  }
+
+  function renderComposer(data, evaluation) {
+    const post = evaluation ? generatePostText(data, evaluation) : '';
+    const comment = evaluation ? generateFirstComment(data, evaluation) : '';
+
+    if (post !== state.composerPost) {
+      resetCopyButton(dom.copyPostBtn);
+    }
+    if (comment !== state.composerComment) {
+      resetCopyButton(dom.copyCommentBtn);
+    }
+    state.composerPost = post;
+    state.composerComment = comment;
+
+    if (!evaluation) {
+      dom.postText.textContent = 'Nhập giá sale, phí ship, voucher và giá thị trường để soạn bài đăng Facebook.';
+      dom.postText.classList.add('is-empty');
+      dom.commentText.textContent = 'Link affiliate sẽ xuất hiện riêng ở bình luận đầu tiên.';
+      dom.commentText.classList.add('is-empty');
+      dom.postMeta.textContent = 'Chưa có nội dung';
+      dom.commentMeta.textContent = 'Chưa có link affiliate';
+      dom.copyPostBtn.disabled = true;
+      dom.copyCommentBtn.disabled = true;
+      dom.composerAlert.hidden = true;
+      dom.composerAlert.textContent = '';
+      return;
+    }
+
+    dom.postText.classList.remove('is-empty');
+    dom.postText.textContent = post;
+    dom.postMeta.textContent = post.length + ' ký tự · Sạch link';
+    dom.copyPostBtn.disabled = false;
+
+    if (comment) {
+      dom.commentText.classList.remove('is-empty');
+      dom.commentText.textContent = comment;
+      dom.commentMeta.textContent = 'Có link affiliate';
+      dom.copyCommentBtn.disabled = false;
+    } else {
+      dom.commentText.classList.add('is-empty');
+      dom.commentText.textContent = 'Dán link Shopee / affiliate hợp lệ để tạo bình luận đầu tiên.';
+      dom.commentMeta.textContent = 'Thiếu link affiliate';
+      dom.copyCommentBtn.disabled = true;
+    }
+
+    if (evaluation.verdictKey === 'no-deal') {
+      dom.composerAlert.hidden = false;
+      dom.composerAlert.textContent = 'Deal này đang ở mức “Không phải deal”. Nội dung bên dưới là bản cảnh báo để bạn cân nhắc trước khi đăng.';
+    } else {
+      dom.composerAlert.hidden = true;
+      dom.composerAlert.textContent = '';
+    }
+  }
+
+  function renderChecklist(data, evaluation) {
+    const existing = getEditingEntry();
+    const checklist = sanitizeChecklist(state.checklist);
+
+    dom.checklistGrid.querySelectorAll('input[data-check-key]').forEach(function (input) {
+      input.checked = Boolean(checklist[input.dataset.checkKey]);
+    });
+
+    const ready = getReadyState(checklist, {
+      hasEvaluation: Boolean(evaluation),
+      hasExisting: Boolean(existing),
+      dirty: isDirty(data),
+      persistedReady: Boolean(state.readyToPost)
+    });
+
+    dom.checklistProgress.textContent = ready.checkedCount + '/' + CHECKLIST_ITEMS.length;
+    dom.checklistProgress.className = 'checklist-progress' + (ready.complete ? ' is-complete' : (ready.checkedCount > 0 ? ' is-partial' : ''));
+    dom.checklistProgress.setAttribute('aria-label', 'Đã xác minh ' + ready.checkedCount + ' trên ' + CHECKLIST_ITEMS.length + ' mục');
+    dom.checklistCard.classList.toggle('is-ready', ready.isReady);
+    dom.readyBar.dataset.state = ready.status;
+    dom.readyBtn.disabled = !ready.canMarkReady;
+    dom.readyBtn.classList.toggle('is-ready', ready.buttonMode === 'unmark');
+    dom.readyBtn.setAttribute('aria-pressed', ready.buttonMode === 'unmark' ? 'true' : 'false');
+
+    if (ready.status === 'missing-items') {
+      const missing = ready.remaining.map(function (item) { return item.label; }).join(' · ');
+      dom.readyStatus.className = 'ready-copy is-waiting';
+      dom.readyStatus.innerHTML = '<strong>Chưa thể đánh dấu sẵn sàng đăng.</strong><span>Còn thiếu ' + ready.remaining.length + ' mục: ' + escapeHtml(missing) + '.</span>';
+      dom.readyBtnLabel.textContent = 'Đánh dấu sẵn sàng đăng';
+    } else if (ready.status === 'no-deal') {
+      dom.readyStatus.className = 'ready-copy is-blocked';
+      dom.readyStatus.innerHTML = '<strong>Chưa có deal để đánh dấu sẵn sàng đăng.</strong><span>Nhập giá sale và giá thị trường trước khi xác minh.</span>';
+      dom.readyBtnLabel.textContent = 'Đánh dấu sẵn sàng đăng';
+    } else if (ready.status === 'ready') {
+      dom.readyStatus.className = 'ready-copy is-ready';
+      dom.readyStatus.innerHTML = '<strong>Sẵn sàng đăng.</strong><span>Checklist đủ 4/4 và deal đã được đánh dấu sẵn sàng trong lịch sử.</span>';
+      dom.readyBtnLabel.textContent = 'Bỏ đánh dấu sẵn sàng';
+    } else if (ready.status === 'needs-save') {
+      dom.readyStatus.className = 'ready-copy is-waiting';
+      dom.readyStatus.innerHTML = '<strong>Deal đã được sửa.</strong><span>Checklist đủ 4/4 — lưu thay đổi và đánh dấu sẵn sàng đăng lại cho phiên bản mới.</span>';
+      dom.readyBtnLabel.textContent = 'Lưu & đánh dấu sẵn sàng';
+    } else {
+      dom.readyStatus.className = 'ready-copy';
+      dom.readyStatus.innerHTML = '<strong>Đã đủ 4/4 xác minh.</strong><span>Bấm nút để đánh dấu deal sẵn sàng đăng' + (existing ? '.' : ' (deal sẽ được lưu vào lịch sử).') + '</span>';
+      dom.readyBtnLabel.textContent = 'Đánh dấu sẵn sàng đăng';
+    }
+  }
+
+  function handleChecklistChange(event) {
+    const input = event.target.closest('input[data-check-key]');
+    if (!input) {
+      return;
+    }
+    const wasReady = Boolean(state.readyToPost);
+    state.checklist = sanitizeChecklist(state.checklist);
+    state.checklist[input.dataset.checkKey] = input.checked;
+    const complete = isChecklistComplete(state.checklist);
+    const existing = getEditingEntry();
+
+    if (existing) {
+      existing.checklist = sanitizeChecklist(state.checklist);
+      if (!complete) {
+        existing.readyToPost = false;
+      }
+      state.readyToPost = Boolean(existing.readyToPost) && complete;
+      persistHistory();
+    } else if (!complete) {
+      state.readyToPost = false;
+    }
+
+    renderAll();
+
+    if (wasReady && !state.readyToPost && !complete) {
+      showToast('Đã bỏ trạng thái sẵn sàng đăng vì checklist chưa đủ 4/4.', { duration: 3200 });
+    }
+  }
+
+  function handleReadyClick() {
+    const data = readForm();
+    const evaluation = evaluateDeal(data.salePrice, data.marketPrice, data.strikePrice, data.shippingFee, data.voucherDiscount);
+    const complete = isChecklistComplete(state.checklist);
+    if (!complete || !evaluation) {
+      return;
+    }
+
+    const existing = getEditingEntry();
+    const dirty = isDirty(data);
+
+    if (state.readyToPost && existing && complete && !dirty) {
+      existing.readyToPost = false;
+      existing.checklist = sanitizeChecklist(state.checklist);
+      state.readyToPost = false;
+      persistHistory();
+      renderAll();
+      showToast('Đã bỏ đánh dấu sẵn sàng đăng.', { duration: 2400 });
+      return;
+    }
+
+    if (!existing || dirty) {
+      const errors = validateData(data);
+      if (Object.keys(errors).length > 0) {
+        state.showErrors = true;
+        renderFieldErrors(errors);
+        const firstField = FIELD_ORDER.find(function (field) { return Boolean(errors[field.key]); });
+        if (firstField) {
+          dom[firstField.inputId].focus();
+        }
+        scrollToForm(false);
+        showToast('Cần hoàn tất thông tin hợp lệ trước khi đánh dấu sẵn sàng đăng.', { duration: 3400 });
+        return;
+      }
+      state.showErrors = false;
+      renderFieldErrors({});
+      saveCurrent(data, { readyToPost: true, silent: true });
+      showToast('Đã lưu và đánh dấu deal sẵn sàng đăng.', { duration: 2800 });
+      return;
+    }
+
+    existing.readyToPost = true;
+    existing.checklist = sanitizeChecklist(state.checklist);
+    state.readyToPost = true;
+    persistHistory();
+    renderAll();
+    showToast('Đã đánh dấu deal sẵn sàng đăng.', { duration: 2600 });
+  }
+
+  async function copyToClipboard(text) {
+    if (!text) {
+      return false;
+    }
+    try {
+      if (global.navigator && global.navigator.clipboard && global.isSecureContext) {
+        await global.navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (error) {
+      // Rơi xuống fallback bên dưới.
+    }
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      textarea.remove();
+      return ok;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  async function handleCopy(kind) {
+    const isPost = kind === 'post';
+    const text = isPost ? state.composerPost : state.composerComment;
+    const button = isPost ? dom.copyPostBtn : dom.copyCommentBtn;
+    if (!text || !button || button.disabled) {
+      return;
+    }
+
+    const ok = await copyToClipboard(text);
+    if (!ok) {
+      showToast('Không thể sao chép tự động. Hãy bôi đen nội dung để sao chép.', { duration: 3200 });
+      return;
+    }
+
+    if (button._copyTimer) {
+      global.clearTimeout(button._copyTimer);
+    }
+    button.classList.add('is-copied');
+    const label = button.querySelector('.btn-label');
+    if (label) {
+      label.textContent = 'Đã sao chép';
+    }
+    button._copyTimer = global.setTimeout(function () {
+      resetCopyButton(button);
+    }, 2000);
+
+    showToast(
+      isPost
+        ? 'Đã sao chép bài viết — không có link nào bên trong.'
+        : 'Đã sao chép bình luận đầu tiên — có link affiliate.',
+      { duration: 2400 }
+    );
+  }
+
+  /* ------------------------------------------------------------------------
+     Golden-hour UI
+     ------------------------------------------------------------------------ */
+
+  function updateGoldenHour() {
+    const hint = getGoldenHourHint(new Date());
+    dom.goldenCard.classList.remove('status-golden', 'status-soon', 'status-off');
+    dom.goldenCard.classList.add('status-' + hint.status);
+    dom.goldenTitle.textContent = hint.title;
+    dom.goldenDetail.textContent = hint.detail;
+    dom.goldenClock.textContent = hint.clock;
+  }
+
+  /* ------------------------------------------------------------------------
+     History rendering
+     ------------------------------------------------------------------------ */
+
+  function renderHistoryCard(entry) {
+    const evaluation = evaluateDeal(entry.salePrice, entry.marketPrice, entry.strikePrice, entry.shippingFee, entry.voucherDiscount);
+    if (!evaluation) {
+      return '';
+    }
+
+    const meta = VERDICT_META[evaluation.verdictKey];
+    const warnings = getWarnings(entry);
+    const sourceUrl = parseHttpUrl(entry.marketSourceUrl);
+    const sourceRaw = String(entry.marketSourceUrl || '').trim();
+    const sourceDateText = formatSourceDate(entry.marketSourceDate);
+    const sourceDateHtml = sourceDateText
+      ? '<span>Ngày nguồn <b>' + escapeHtml(sourceDateText) + '</b></span>'
+      : '';
+    let sourceMeta;
+
+    if (sourceUrl && !isShopeeHost(sourceUrl.hostname)) {
+      const domain = getDomain(sourceUrl);
+      const label = SOURCE_LABELS[domain] || domain;
+      const displayDomain = label !== domain ? label + ' (' + domain + ')' : domain;
+      sourceMeta = '<a href="' + escapeHtml(sourceUrl.href) + '" target="_blank" rel="noopener noreferrer" title="Mở nguồn ngoài Shopee">' + escapeHtml(displayDomain) + ' ' + icon('external', 11) + '</a>';
+    } else if (!sourceRaw) {
+      sourceMeta = '<span class="meta-warn">Thiếu nguồn</span>';
+    } else if (sourceUrl && isShopeeHost(sourceUrl.hostname)) {
+      sourceMeta = '<span class="meta-warn">Nguồn Shopee</span>';
+    } else {
+      sourceMeta = '<span class="meta-warn">Link nguồn lỗi</span>';
+    }
+
+    let deltaHtml = '';
+    if (entry.lastCheck && typeof entry.lastCheck.trueDiscount === 'number') {
+      const previousMeta = VERDICT_META[entry.lastCheck.verdictKey];
+      deltaHtml = '<div class="history-delta">Lần trước: ' +
+        (previousMeta ? escapeHtml(previousMeta.label) + ' · ' : '') +
+        formatPercent(entry.lastCheck.trueDiscount) + ' → nay: ' + evaluation.discountText +
+        '</div>';
+    }
+
+    const checkCount = Math.max(1, Number(entry.checkCount) || 1);
+    const checkLabel = checkCount > 1 ? 'Đã kiểm tra ' + checkCount + ' lần' : 'Đã lưu 1 lần';
+    const unitsHtml = entry.unitsSold > 0
+      ? '<span>' + formatVndNumber(entry.unitsSold) + ' lượt bán</span>'
+      : '';
+    const warningHtml = warnings.length > 0
+      ? '<div class="history-warning">' + icon('alert', 13) + '<span>' + warnings.length + ' cảnh báo cần xem lại</span></div>'
+      : '';
+    const checklist = sanitizeChecklist(entry.checklist);
+    const checklistCount = getChecklistCount(checklist);
+    const checklistComplete = checklistCount === CHECKLIST_ITEMS.length;
+    const readyToPost = Boolean(entry.readyToPost) && checklistComplete;
+    const checklistHtml = '<div class="history-checklist' + (checklistComplete ? ' is-complete' : '') + '" aria-label="Checklist xác minh: ' + checklistCount + ' trên ' + CHECKLIST_ITEMS.length + ' mục">' +
+      '<div class="history-checklist-head"><span>Xác minh checklist</span><strong>' + checklistCount + '/' + CHECKLIST_ITEMS.length + (readyToPost ? ' · Sẵn sàng đăng' : '') + '</strong></div>' +
+      '<div class="history-check-items">' +
+        CHECKLIST_ITEMS.map(function (item) {
+          const done = Boolean(checklist[item.key]);
+          return '<span class="history-check' + (done ? ' is-done' : '') + '">' + icon(done ? 'check' : 'circle', 11) + ' ' + escapeHtml(item.shortLabel) + '</span>';
+        }).join('') +
+      '</div>' +
+    '</div>';
+    const safeName = entry.productName || 'Sản phẩm chưa đặt tên';
+    const shortName = truncate(safeName, 52);
+
+    return '<article class="history-card history-card--' + evaluation.tone + '">' +
+      '<div class="history-top">' +
+        '<div class="history-tags">' +
+          '<span class="verdict-badge verdict-badge--' + evaluation.tone + '">' + icon(meta.icon, 12) + ' ' + meta.label + '</span>' +
+          (entry.isDemo ? '<span class="demo-chip">Dữ liệu demo</span>' : '') +
+          (readyToPost ? '<span class="ready-chip">' + icon('shieldCheck', 11) + ' Sẵn sàng đăng</span>' : '') +
+        '</div>' +
+        '<button type="button" class="icon-btn" data-action="delete" data-id="' + escapeHtml(entry.id) + '" aria-label="Xóa ' + escapeHtml(shortName) + ' khỏi lịch sử" title="Xóa deal">' + icon('trash', 16) + '</button>' +
+      '</div>' +
+      '<h3 class="history-name">' + escapeHtml(safeName) + '</h3>' +
+      '<div class="history-metrics">' +
+        '<div class="history-metric history-metric--tone"><span>Giảm thật</span><strong>' + evaluation.discountText + '</strong></div>' +
+        '<div class="history-metric' + (evaluation.savings < 0 ? ' history-metric--negative' : '') + '"><span>Tiết kiệm thật</span><strong>' + formatVnd(evaluation.savings) + '</strong></div>' +
+      '</div>' +
+      '<div class="history-prices">' +
+        '<span>Sale <b>' + formatVnd(evaluation.salePrice) + '</b></span>' +
+        '<span>+ Ship <b>' + formatVnd(evaluation.shippingFee) + '</b></span>' +
+        '<span>− Voucher <b>' + formatVnd(evaluation.voucherDiscount) + '</b></span>' +
+        '<span class="is-final">= Cuối cùng <b>' + formatVnd(evaluation.finalPrice) + '</b></span>' +
+        '<span>Thị trường <b>' + formatVnd(evaluation.marketPrice) + '</b></span>' +
+      '</div>' +
+      checklistHtml +
+      deltaHtml +
+      '<div class="history-meta">' +
+        '<span title="' + escapeHtml(formatExactDate(entry.updatedAt)) + '">' + icon('clock', 11) + ' ' + escapeHtml(relativeTime(entry.updatedAt)) + '</span>' +
+        unitsHtml +
+        sourceDateHtml +
+        sourceMeta +
+      '</div>' +
+      warningHtml +
+      '<div class="history-actions">' +
+        '<button type="button" class="btn btn-secondary btn-sm" data-action="recheck" data-id="' + escapeHtml(entry.id) + '" aria-label="Kiểm tra lại ' + escapeHtml(shortName) + '">' + icon('refresh', 14) + ' Kiểm tra lại</button>' +
+        '<span class="history-check-count">' + checkLabel + '</span>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderHistory() {
+    const counts = { 'true-deal': 0, 'normal': 0, 'no-deal': 0 };
+    state.history.forEach(function (entry) {
+      const evaluation = evaluateDeal(entry.salePrice, entry.marketPrice, entry.strikePrice, entry.shippingFee, entry.voucherDiscount);
+      if (evaluation) {
+        counts[evaluation.verdictKey] += 1;
+      }
+    });
+
+    dom.historyCount.textContent = String(state.history.length);
+    dom.navHistoryCount.textContent = String(state.history.length);
+    dom.exportBtn.disabled = state.history.length === 0;
+
+    dom.historyFilters.innerHTML = HISTORY_FILTERS.map(function (filter) {
+      const active = state.historyFilter === filter.key;
+      const dot = filter.tone ? '<span class="dot dot-' + filter.tone + '" aria-hidden="true"></span>' : '';
+      const count = filter.key === 'all' ? state.history.length : counts[filter.key];
+      return '<button type="button" class="filter-pill' + (active ? ' is-active' : '') + '" data-filter="' + filter.key + '" aria-pressed="' + (active ? 'true' : 'false') + '" aria-label="' + filter.label + ': ' + count + ' deal">' +
+        dot + filter.label + '<span class="count">' + count + '</span></button>';
+    }).join('');
+
+    const filtered = state.history.filter(function (entry) {
+      if (state.historyFilter === 'all') {
+        return true;
+      }
+      const evaluation = evaluateDeal(entry.salePrice, entry.marketPrice, entry.strikePrice, entry.shippingFee, entry.voucherDiscount);
+      return evaluation && evaluation.verdictKey === state.historyFilter;
+    });
+
+    if (filtered.length === 0) {
+      const noHistory = state.history.length === 0;
+      dom.historyGrid.innerHTML =
+        '<div class="history-empty">' +
+          '<div class="history-empty-icon" aria-hidden="true">' + icon(noHistory ? 'history' : 'receipt', 26) + '</div>' +
+          '<h3>' + (noHistory ? 'Chưa có deal nào trong lịch sử' : 'Không có deal nào ở mức này') + '</h3>' +
+          '<p>' + (noHistory
+            ? 'Kiểm tra một deal mới hoặc khôi phục 3 deal demo để xem cách hoạt động.'
+            : 'Thử chọn “Tất cả” hoặc kiểm tra một deal mới.') + '</p>' +
+          (noHistory
+            ? '<button type="button" class="btn btn-secondary" data-action="restore-demo">' + icon('refresh', 15) + ' Khôi phục 3 deal demo</button>'
+            : '<button type="button" class="btn btn-ghost" data-action="clear-filter">Xem tất cả</button>') +
+        '</div>';
+      return;
+    }
+
+    dom.historyGrid.innerHTML = filtered.map(renderHistoryCard).join('');
+  }
+
+  /* ------------------------------------------------------------------------
+     Live refresh
+     ------------------------------------------------------------------------ */
+
+  function refreshLiveUI(data) {
+    const formData = data || readForm();
+    const evaluation = evaluateDeal(formData.salePrice, formData.marketPrice, formData.strikePrice, formData.shippingFee, formData.voucherDiscount);
+    updateContextBanner(formData);
+    updateDemoButtons();
+    updateSourceHelper(formData);
+    updateSubmitState(formData);
+    renderResult(formData, evaluation);
+    renderComposer(formData, evaluation);
+    renderChecklist(formData, evaluation);
+  }
+
+  function renderAll() {
+    refreshLiveUI(readForm());
+    renderHistory();
+  }
+
+  function handleFormChanged() {
+    const data = readForm();
+    if (state.showErrors) {
+      const errors = validateData(data);
+      if (Object.keys(errors).length === 0) {
+        state.showErrors = false;
+      }
+      renderFieldErrors(errors);
+    }
+    refreshLiveUI(data);
+  }
+
+  /* ------------------------------------------------------------------------
+     Form actions
+     ------------------------------------------------------------------------ */
+
+  function startNewCheck(options) {
+    const settings = options || {};
+    dom.dealForm.reset();
+    state.editingId = null;
+    state.loadSource = null;
+    state.loadedSnapshot = null;
+    state.showErrors = false;
+    state.checklist = defaultChecklist();
+    state.readyToPost = false;
+    renderFieldErrors({});
+    renderAll();
+    if (settings.scroll !== false) {
+      scrollToForm(false);
+      dom.shopeeUrl.focus({ preventScroll: true });
+    }
+  }
+
+  function loadDemo(id, options) {
+    const settings = options || {};
+    const demo = DEMO_DEALS.find(function (item) { return item.id === id; });
+    if (!demo) {
+      return;
+    }
+    fillForm(demo);
+    const existing = state.history.find(function (entry) { return entry.id === demo.id; });
+    state.editingId = demo.id;
+    state.loadSource = 'demo';
+    state.loadedSnapshot = serializeData(existing || demo);
+    state.showErrors = false;
+    state.checklist = sanitizeChecklist(existing ? existing.checklist : demo.checklist);
+    state.readyToPost = Boolean(existing && existing.readyToPost);
+    renderFieldErrors({});
+    renderAll();
+    if (settings.scroll !== false) {
+      scrollToForm(true);
+    }
+  }
+
+  function recheckEntry(id) {
+    const entry = state.history.find(function (item) { return item.id === id; });
+    if (!entry) {
+      return;
+    }
+    fillForm(entry);
+    state.editingId = entry.id;
+    state.loadSource = 'history';
+    state.loadedSnapshot = serializeData(entry);
+    state.showErrors = false;
+    state.checklist = sanitizeChecklist(entry.checklist);
+    state.readyToPost = Boolean(entry.readyToPost);
+    renderFieldErrors({});
+    renderAll();
+    scrollToForm(true);
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const data = readForm();
+    const errors = validateData(data);
+    if (Object.keys(errors).length > 0) {
+      state.showErrors = true;
+      renderFieldErrors(errors);
+      const firstField = FIELD_ORDER.find(function (field) { return Boolean(errors[field.key]); });
+      if (firstField) {
+        dom[firstField.inputId].focus();
+      }
+      return;
+    }
+    state.showErrors = false;
+    renderFieldErrors({});
+    saveCurrent(data);
+  }
+
+  function saveCurrent(data, options) {
+    const settings = options || {};
+    const now = Date.now();
+    const existing = getEditingEntry();
+    const demoContext = state.loadSource === 'demo';
+    const checklist = sanitizeChecklist(state.checklist);
+    const complete = isChecklistComplete(checklist);
+    const readyToPost = Boolean(settings.readyToPost) && complete;
+    let entry;
+    let wasUpdate = false;
+    let wasReady = false;
+
+    if (existing) {
+      wasReady = Boolean(existing.readyToPost);
+      const previousEvaluation = evaluateDeal(existing.salePrice, existing.marketPrice, existing.strikePrice, existing.shippingFee, existing.voucherDiscount);
+      entry = {
+        id: existing.id,
+        isDemo: existing.isDemo || demoContext,
+        productName: data.productName,
+        shopeeUrl: data.shopeeUrl,
+        salePrice: data.salePrice,
+        shippingFee: data.shippingFee,
+        voucherDiscount: data.voucherDiscount,
+        strikePrice: data.strikePrice,
+        marketPrice: data.marketPrice,
+        marketSourceUrl: data.marketSourceUrl,
+        marketSourceDate: data.marketSourceDate,
+        unitsSold: data.unitsSold,
+        createdAt: existing.createdAt,
+        updatedAt: now,
+        checkCount: (Number(existing.checkCount) || 1) + 1,
+        lastCheck: previousEvaluation ? {
+          salePrice: existing.salePrice,
+          shippingFee: existing.shippingFee,
+          voucherDiscount: existing.voucherDiscount,
+          finalPrice: previousEvaluation.finalPrice,
+          marketPrice: existing.marketPrice,
+          strikePrice: existing.strikePrice,
+          trueDiscount: previousEvaluation.trueDiscount,
+          verdictKey: previousEvaluation.verdictKey,
+          checkedAt: existing.updatedAt
+        } : null,
+        checklist: checklist,
+        readyToPost: readyToPost
+      };
+      state.history = [entry].concat(state.history.filter(function (item) { return item.id !== entry.id; }));
+      wasUpdate = true;
+    } else {
+      const id = state.editingId || createId();
+      entry = {
+        id: id,
+        isDemo: demoContext,
+        productName: data.productName,
+        shopeeUrl: data.shopeeUrl,
+        salePrice: data.salePrice,
+        shippingFee: data.shippingFee,
+        voucherDiscount: data.voucherDiscount,
+        strikePrice: data.strikePrice,
+        marketPrice: data.marketPrice,
+        marketSourceUrl: data.marketSourceUrl,
+        marketSourceDate: data.marketSourceDate,
+        unitsSold: data.unitsSold,
+        createdAt: now,
+        updatedAt: now,
+        checkCount: 1,
+        lastCheck: null,
+        checklist: checklist,
+        readyToPost: readyToPost
+      };
+      state.history = [entry].concat(state.history.filter(function (item) { return item.id !== id; }));
+    }
+
+    state.editingId = entry.id;
+    state.loadSource = demoContext ? 'demo' : 'history';
+    state.loadedSnapshot = serializeData(data);
+    state.readyToPost = entry.readyToPost;
+    state.historyFilter = 'all';
+    const persisted = persistHistory();
+    renderAll();
+
+    if (settings.silent) {
+      return entry;
+    }
+    if (wasUpdate && wasReady && !readyToPost) {
+      showToast('Đã cập nhật kết quả — trạng thái sẵn sàng đăng đã được đặt lại để bạn xác minh lại.', { duration: 3600 });
+    } else if (wasUpdate) {
+      showToast('Đã cập nhật kết quả kiểm tra trong lịch sử.', { duration: 2600 });
+    } else if (persisted) {
+      showToast('Đã lưu deal vào lịch sử kiểm tra.', { duration: 2600 });
+    } else {
+      showToast('Đã lưu tạm trong phiên này — trình duyệt đang chặn localStorage.', { duration: 3600 });
+    }
+    return entry;
+  }
+
+  function deleteEntry(id) {
+    const index = state.history.findIndex(function (entry) { return entry.id === id; });
+    if (index < 0) {
+      return;
+    }
+    const removed = state.history.splice(index, 1)[0];
+
+    if (state.editingId === id) {
+      const wasDemo = state.loadSource === 'demo' || removed.isDemo;
+      state.editingId = null;
+      state.loadSource = wasDemo ? 'demo' : null;
+      state.loadedSnapshot = null;
+      state.readyToPost = false;
+    }
+
+    persistHistory();
+    renderAll();
+
+    const shortName = truncate(removed.productName || 'deal', 42);
+    showToast('Đã xóa “' + shortName + '” khỏi lịch sử.', {
+      undo: function () {
+        if (state.history.some(function (entry) { return entry.id === removed.id; })) {
+          return;
+        }
+        const insertAt = Math.min(index, state.history.length);
+        state.history.splice(insertAt, 0, removed);
+        const sameChecklist = JSON.stringify(sanitizeChecklist(state.checklist)) === JSON.stringify(sanitizeChecklist(removed.checklist));
+        if (state.editingId === null && serializeData(readForm()) === serializeData(removed) && sameChecklist) {
+          state.editingId = removed.id;
+          state.loadSource = state.loadSource === 'demo' ? 'demo' : 'history';
+          state.loadedSnapshot = serializeData(removed);
+          state.readyToPost = Boolean(removed.readyToPost);
+        }
+        persistHistory();
+        renderAll();
+        showToast('Đã hoàn tác xóa.', { duration: 2200 });
+      }
+    });
+  }
+
+  function restoreDemos() {
+    const now = Date.now();
+    const demos = makeDemoEntries(now);
+    const userEntries = state.history.filter(function (entry) { return !DEMO_IDS.has(entry.id); });
+    state.history = demos.concat(userEntries);
+    state.historyFilter = 'all';
+    if (state.editingId && DEMO_IDS.has(state.editingId)) {
+      state.checklist = defaultChecklist();
+      state.readyToPost = false;
+    }
+    persistHistory();
+    renderAll();
+    showToast('Đã khôi phục 3 deal demo vào lịch sử.', { duration: 3000 });
+  }
+
+  /* ------------------------------------------------------------------------
+     Export/import UI
+     ------------------------------------------------------------------------ */
+
+  function showImportFeedback(message, type, autoHideMs) {
+    if (state.importFeedbackTimer) {
+      global.clearTimeout(state.importFeedbackTimer);
+      state.importFeedbackTimer = null;
+    }
+    dom.importFeedback.hidden = false;
+    dom.importFeedback.className = 'import-feedback' + (type === 'success' ? ' is-success' : '');
+    dom.importFeedback.setAttribute('role', type === 'success' ? 'status' : 'alert');
+    dom.importFeedback.textContent = message;
+    if (typeof autoHideMs === 'number' && autoHideMs > 0) {
+      state.importFeedbackTimer = global.setTimeout(function () {
+        dom.importFeedback.hidden = true;
+        dom.importFeedback.textContent = '';
+        state.importFeedbackTimer = null;
+      }, autoHideMs);
+    }
+  }
+
+  function handleExport() {
+    if (state.history.length === 0) {
+      showImportFeedback('Chưa có deal nào trong lịch sử để xuất.', 'error');
+      return;
+    }
+    const payload = buildExportPayload(state.history, Date.now());
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = global.URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = exportFileName(new Date());
+    anchor.style.display = 'none';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    global.setTimeout(function () {
+      global.URL.revokeObjectURL(url);
+    }, 1000);
+    showToast('Đã xuất ' + state.history.length + ' deal ra file JSON.', { duration: 2800 });
+  }
+
+  async function handleImportFile(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+
+    let text;
+    try {
+      text = await file.text();
+    } catch (error) {
+      const message = 'Không thể đọc file đã chọn. Hãy thử lại với file .json hợp lệ.';
+      showImportFeedback(message, 'error');
+      showToast(message, { duration: 3200 });
+      return;
+    }
+
+    const parsed = parseImportJson(text, Date.now());
+    if (!parsed.ok) {
+      showImportFeedback(parsed.error, 'error');
+      showToast('Không thể nhập file JSON — xem lỗi bên dưới.', { duration: 3000 });
+      return;
+    }
+
+    const merged = mergeImportedHistory(state.history, parsed.entries);
+    state.history = merged.history;
+    state.historyFilter = 'all';
+    const activeEntry = getEditingEntry();
+    if (activeEntry) {
+      state.checklist = sanitizeChecklist(activeEntry.checklist);
+      state.readyToPost = Boolean(activeEntry.readyToPost);
+    }
+    persistHistory();
+    renderAll();
+
+    let message;
+    if (parsed.entries.length === 0) {
+      message = 'File hợp lệ nhưng không có deal nào để nhập.';
+    } else if (merged.added === 0) {
+      message = 'Không có deal mới — ' + merged.duplicates + ' deal đã có trong lịch sử.';
+    } else {
+      message = 'Đã nhập ' + merged.added + ' deal mới' + (merged.duplicates > 0 ? ', bỏ qua ' + merged.duplicates + ' deal trùng' : '') + '.';
+    }
+    showImportFeedback(message, 'success', merged.added === 0 ? 4200 : 5200);
+    showToast(message, { duration: 3000 });
+  }
+
+  /* ------------------------------------------------------------------------
+     Toast
+     ------------------------------------------------------------------------ */
+
+  function hideToast() {
+    if (state.toastTimer) {
+      global.clearTimeout(state.toastTimer);
+      state.toastTimer = null;
+    }
+    const toast = dom.toastRegion.querySelector('.toast');
+    if (toast) {
+      toast.classList.remove('is-visible');
+      global.setTimeout(function () {
+        toast.remove();
+      }, 220);
+    }
+  }
+
+  function showToast(message, options) {
+    const settings = options || {};
+    if (state.toastTimer) {
+      global.clearTimeout(state.toastTimer);
+      state.toastTimer = null;
+    }
+    dom.toastRegion.innerHTML = '';
+
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.setAttribute('role', 'status');
+
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'toast-icon';
+    iconWrap.innerHTML = icon('check', 15);
+
+    const text = document.createElement('span');
+    text.className = 'toast-message';
+    text.textContent = message;
+
+    toast.appendChild(iconWrap);
+    toast.appendChild(text);
+
+    if (typeof settings.undo === 'function') {
+      const undoButton = document.createElement('button');
+      undoButton.type = 'button';
+      undoButton.textContent = 'Hoàn tác';
+      undoButton.addEventListener('click', function () {
+        hideToast();
+        settings.undo();
+      });
+      toast.appendChild(undoButton);
+    }
+
+    dom.toastRegion.appendChild(toast);
+    global.requestAnimationFrame(function () {
+      toast.classList.add('is-visible');
+    });
+
+    const duration = typeof settings.duration === 'number' ? settings.duration : (settings.undo ? 5500 : 2400);
+    state.toastTimer = global.setTimeout(hideToast, duration);
+  }
+
+  /* ------------------------------------------------------------------------
+     Currency input formatting
+     ------------------------------------------------------------------------ */
+
+  function attachCurrencyInputs() {
+    ['salePrice', 'shippingFee', 'voucherDiscount', 'strikePrice', 'marketPrice', 'unitsSold'].forEach(function (key) {
+      const input = dom[key];
+      if (!input) {
+        return;
+      }
+      input.addEventListener('input', function () {
+        const rawCaret = input.selectionStart === null ? input.value.length : input.selectionStart;
+        const digitsBeforeCaret = input.value.slice(0, rawCaret).replace(/\D/g, '').length;
+        const maxDigits = key === 'unitsSold' ? 9 : 12;
+        const digits = input.value.replace(/\D/g, '').slice(0, maxDigits).replace(/^0+(?=\d)/, '');
+        const formatted = digits ? formatVndNumber(Number(digits)) : '';
+        input.value = formatted;
+
+        if (document.activeElement === input) {
+          let position = 0;
+          let seen = 0;
+          while (position < formatted.length && seen < digitsBeforeCaret) {
+            if (/\d/.test(formatted[position])) {
+              seen += 1;
+            }
+            position += 1;
+          }
+          if (seen < digitsBeforeCaret) {
+            position = formatted.length;
+          }
+          input.setSelectionRange(position, position);
+        }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Events + init
+     ------------------------------------------------------------------------ */
+
+  function bindEvents() {
+    dom.dealForm.addEventListener('submit', handleSubmit);
+    dom.dealForm.addEventListener('input', handleFormChanged);
+
+    [dom.shopeeUrl, dom.marketSourceUrl].forEach(function (input) {
+      input.addEventListener('blur', function () {
+        const value = input.value.trim();
+        if (value && !/^[a-z][a-z0-9+.-]*:/i.test(value)) {
+          input.value = 'https://' + value.replace(/^\/+/, '');
+          handleFormChanged();
+        }
+      });
+    });
+
+    dom.newCheckBtn.addEventListener('click', function () {
+      startNewCheck({ scroll: true });
+    });
+    dom.contextBannerAction.addEventListener('click', function () {
+      startNewCheck({ scroll: true });
+    });
+
+    dom.demoButtons.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-demo-id]');
+      if (button) {
+        loadDemo(button.dataset.demoId, { scroll: true });
+      }
+    });
+
+    dom.copyPostBtn.addEventListener('click', function () {
+      handleCopy('post');
+    });
+    dom.copyCommentBtn.addEventListener('click', function () {
+      handleCopy('comment');
+    });
+
+    dom.checklistGrid.addEventListener('change', handleChecklistChange);
+    dom.readyBtn.addEventListener('click', handleReadyClick);
+
+    dom.exportBtn.addEventListener('click', handleExport);
+    dom.importBtn.addEventListener('click', function () {
+      dom.importFileInput.click();
+    });
+    dom.importFileInput.addEventListener('change', handleImportFile);
+
+    dom.restoreDemoBtn.addEventListener('click', restoreDemos);
+
+    dom.historyFilters.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-filter]');
+      if (!button) {
+        return;
+      }
+      state.historyFilter = button.dataset.filter;
+      renderHistory();
+    });
+
+    dom.historyGrid.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-action]');
+      if (!button) {
+        return;
+      }
+      const action = button.dataset.action;
+      if (action === 'delete') {
+        deleteEntry(button.dataset.id);
+      } else if (action === 'recheck') {
+        recheckEntry(button.dataset.id);
+      } else if (action === 'restore-demo') {
+        restoreDemos();
+      } else if (action === 'clear-filter') {
+        state.historyFilter = 'all';
+        renderHistory();
+      }
+    });
+  }
+
+  function init() {
+    cacheDom();
+    attachCurrencyInputs();
+    bindEvents();
+
+    if (dom.year) {
+      dom.year.textContent = String(new Date().getFullYear());
+    }
+
+    const now = Date.now();
+    const stored = loadStoredHistory();
+    const seeded = safeStorageGet(SEED_KEY) === '1';
+
+    if (!seeded) {
+      const demos = makeDemoEntries(now);
+      state.history = demos.concat(stored.filter(function (entry) { return !DEMO_IDS.has(entry.id); }));
+      persistHistory();
+      safeStorageSet(SEED_KEY, '1');
+      loadDemo('demo-1', { scroll: false });
+    } else {
+      state.history = stored;
+      state.storageOk = safeStorageSet(STORAGE_KEY, JSON.stringify(state.history));
+      if (dom.storageNotice) {
+        dom.storageNotice.hidden = state.storageOk;
+      }
+      renderAll();
+    }
+
+    updateGoldenHour();
+    state.goldenTimer = global.setInterval(updateGoldenHour, 30000);
+  }
+
+  /* ------------------------------------------------------------------------
+     Exports for automated verification (Node) + browser boot
+     ------------------------------------------------------------------------ */
+
+  const api = {
+    STORAGE_KEY: STORAGE_KEY,
+    SEED_KEY: SEED_KEY,
+    EXPORT_APP: EXPORT_APP,
+    EXPORT_VERSION: EXPORT_VERSION,
+    SOURCE_STALE_DAYS: SOURCE_STALE_DAYS,
+    DEMO_DEALS: DEMO_DEALS,
+    VERDICT_META: VERDICT_META,
+    GOLDEN_WINDOWS: GOLDEN_WINDOWS,
+    CHECKLIST_ITEMS: CHECKLIST_ITEMS,
+    toNumber: toNumber,
+    formatVndNumber: formatVndNumber,
+    formatVnd: formatVnd,
+    formatPercent: formatPercent,
+    formatDiscountPercent: formatDiscountPercent,
+    evaluateDeal: evaluateDeal,
+    buildVerdictReason: buildVerdictReason,
+    getWarnings: getWarnings,
+    getGoldenHourHint: getGoldenHourHint,
+    sanitizeProductName: sanitizeProductName,
+    generatePostText: generatePostText,
+    generateFirstComment: generateFirstComment,
+    containsUrl: containsUrl,
+    parseHttpUrl: parseHttpUrl,
+    isShopeeHost: isShopeeHost,
+    getDomain: getDomain,
+    relativeTime: relativeTime,
+    parseDateOnly: parseDateOnly,
+    dateOnlyOffset: dateOnlyOffset,
+    formatSourceDate: formatSourceDate,
+    getMarketSourceAgeDays: getMarketSourceAgeDays,
+    validateData: validateData,
+    serializeData: serializeData,
+    defaultChecklist: defaultChecklist,
+    sanitizeChecklist: sanitizeChecklist,
+    validateChecklist: validateChecklist,
+    getChecklistCount: getChecklistCount,
+    isChecklistComplete: isChecklistComplete,
+    getRemainingChecklist: getRemainingChecklist,
+    getReadyState: getReadyState,
+    validateImportEntry: validateImportEntry,
+    parseImportJson: parseImportJson,
+    entrySignature: entrySignature,
+    toExportEntry: toExportEntry,
+    buildExportPayload: buildExportPayload,
+    exportFileName: exportFileName,
+    mergeImportedHistory: mergeImportedHistory
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#kiem-tra">Bỏ qua đến phần kiểm tra deal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="DealCheck VN — về đầu trang">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><path d="m9 13 2.2 2.2L15.5 11"/></svg>
+        </span>
+        <span class="brand-text">DealCheck <span>VN</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="#kiem-tra">Kiểm tra</a>
+        <a href="#soan-bai">Soạn bài</a>
+        <a href="#lich-su">Lịch sử <span class="nav-count" id="navHistoryCount">0</span></a>
+      </nav>
+
+      <div class="header-pill" aria-label="Ứng dụng không thu thập giá tự động">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        Không scrape dữ liệu
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero container" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow">Công cụ kiểm tra giá cho affiliate deal hunter</p>
+        <h1 id="heroTitle">Đừng tin giá gạch ngang.<br><span class="hero-highlight">Kiểm tra giá thật.</span></h1>
+        <p class="hero-sub">Shopee hay thổi giá gạch ngang để mức giảm trông đậm hơn thực tế. Nhập giá sale, phí ship, voucher và một nguồn thị trường ngoài Shopee để biết giá cuối cùng có thật sự đáng đăng hay không.</p>
+        <div class="hero-points" aria-label="Cam kết của DealCheck VN">
+          <span class="hero-point">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            Không scrape Shopee
+          </span>
+          <span class="hero-point">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Bạn tự nhập mọi con số
+          </span>
+          <span class="hero-point">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+            Bài đăng sạch link
+          </span>
+        </div>
+      </div>
+
+      <aside class="verdict-legend" aria-label="Thang phân loại verdict">
+        <div class="legend-head">
+          <span class="legend-kicker">Thang verdict</span>
+          <span class="legend-note">Giá cuối cùng vs giá thị trường</span>
+        </div>
+        <div class="legend-row legend-row--true">
+          <span class="legend-badge">Lỗi giá thật</span>
+          <strong>≥ 40%</strong>
+          <small>Giảm thật đủ sâu, đáng đăng ngay</small>
+        </div>
+        <div class="legend-row legend-row--normal">
+          <span class="legend-badge">Giảm thường</span>
+          <strong>10–39%</strong>
+          <small>Đáng cân nhắc, không phải lỗi giá</small>
+        </div>
+        <div class="legend-row legend-row--bad">
+          <span class="legend-badge">Không phải deal</span>
+          <strong>&lt; 10%</strong>
+          <small>Hoặc giá cuối cùng cao hơn giá thị trường</small>
+        </div>
+        <div class="legend-foot">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>Giá cuối cùng = Giá sale + Phí ship − Voucher (không âm)</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="demo-strip container" aria-label="Dữ liệu demo">
+      <div class="demo-strip-label">
+        <span class="demo-chip">Dữ liệu demo</span>
+        <span>Thử nhanh 3 tình huống có sẵn — giá minh họa, không phải báo giá trực tiếp.</span>
+      </div>
+      <div class="demo-buttons" id="demoButtons">
+        <button type="button" class="demo-btn" data-demo-id="demo-1"><span class="dot dot-true" aria-hidden="true"></span>Demo 1 · Lỗi giá thật</button>
+        <button type="button" class="demo-btn" data-demo-id="demo-2"><span class="dot dot-normal" aria-hidden="true"></span>Demo 2 · Giảm thường</button>
+        <button type="button" class="demo-btn" data-demo-id="demo-3"><span class="dot dot-bad" aria-hidden="true"></span>Demo 3 · Không phải deal</button>
+      </div>
+    </section>
+
+    <section class="workspace container" id="kiem-tra" aria-label="Kiểm tra deal Shopee">
+      <div class="panel form-panel" id="formPanel">
+        <div class="panel-head">
+          <div class="step-row">
+            <span class="step-num" aria-hidden="true">01</span>
+            <div>
+              <h2>Nhập thông tin deal</h2>
+              <p>Giá cuối cùng = giá sale + phí ship − voucher. Verdict so giá cuối cùng với giá thị trường, không dùng giá gạch ngang.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="context-banner" id="contextBanner" hidden>
+          <span id="contextBannerText"></span>
+          <button type="button" class="link-btn" id="contextBannerAction">Tạo kiểm tra mới</button>
+        </div>
+
+        <form id="dealForm" novalidate autocomplete="off">
+          <div class="form-grid">
+            <div class="field field--full">
+              <label for="shopeeUrl">Link Shopee <span class="label-alt">/ link affiliate của bạn</span></label>
+              <div class="input-wrap input-wrap--url">
+                <input id="shopeeUrl" name="shopeeUrl" type="url" inputmode="url" placeholder="https://shopee.vn/... hoặc https://shp.ee/..." spellcheck="false" aria-describedby="shopeeUrlHelp err-shopeeUrl">
+              </div>
+              <p class="field-help" id="shopeeUrlHelp">Link này chỉ nằm ở bình luận đầu tiên, không xuất hiện trong bài viết.</p>
+              <p class="field-error" id="err-shopeeUrl"></p>
+            </div>
+
+            <div class="field field--full">
+              <label for="productName">Tên sản phẩm</label>
+              <div class="input-wrap">
+                <input id="productName" name="productName" type="text" maxlength="140" placeholder="VD: Tai nghe Bluetooth chống ồn X1 Pro" aria-describedby="err-productName">
+              </div>
+              <p class="field-error" id="err-productName"></p>
+            </div>
+
+            <div class="field">
+              <label for="salePrice">Giá sale hiện tại</label>
+              <div class="input-wrap input-wrap--suffix">
+                <input id="salePrice" name="salePrice" type="text" inputmode="numeric" placeholder="VD: 1.690.000" data-currency aria-describedby="err-salePrice">
+                <span class="input-suffix" aria-hidden="true">đ</span>
+              </div>
+              <p class="field-error" id="err-salePrice"></p>
+            </div>
+
+            <div class="field">
+              <label for="strikePrice">Giá gạch ngang Shopee</label>
+              <div class="input-wrap input-wrap--suffix">
+                <input id="strikePrice" name="strikePrice" type="text" inputmode="numeric" placeholder="VD: 2.490.000" data-currency aria-describedby="strikePriceHelp err-strikePrice">
+                <span class="input-suffix" aria-hidden="true">đ</span>
+              </div>
+              <p class="field-help" id="strikePriceHelp">Chỉ dùng để đối chiếu, không dùng tính verdict.</p>
+              <p class="field-error" id="err-strikePrice"></p>
+            </div>
+
+            <div class="field">
+              <label for="shippingFee">Phí ship <span class="optional">Không bắt buộc</span></label>
+              <div class="input-wrap input-wrap--suffix">
+                <input id="shippingFee" name="shippingFee" type="text" inputmode="numeric" placeholder="VD: 30.000" data-currency aria-describedby="shippingFeeHelp err-shippingFee">
+                <span class="input-suffix" aria-hidden="true">đ</span>
+              </div>
+              <p class="field-help" id="shippingFeeHelp">Cộng vào giá sale để tính giá cuối cùng. Bỏ trống nếu miễn phí ship.</p>
+              <p class="field-error" id="err-shippingFee"></p>
+            </div>
+
+            <div class="field">
+              <label for="voucherDiscount">Voucher giảm giá <span class="optional">Không bắt buộc</span></label>
+              <div class="input-wrap input-wrap--suffix">
+                <input id="voucherDiscount" name="voucherDiscount" type="text" inputmode="numeric" placeholder="VD: 120.000" data-currency aria-describedby="voucherDiscountHelp err-voucherDiscount">
+                <span class="input-suffix" aria-hidden="true">đ</span>
+              </div>
+              <p class="field-help" id="voucherDiscountHelp">Trừ khỏi giá sale + phí ship; giá cuối cùng không thể âm.</p>
+              <p class="field-error" id="err-voucherDiscount"></p>
+            </div>
+
+            <div class="field">
+              <label for="marketPrice">Giá thị trường</label>
+              <div class="input-wrap input-wrap--suffix">
+                <input id="marketPrice" name="marketPrice" type="text" inputmode="numeric" placeholder="VD: 2.990.000" data-currency aria-describedby="marketPriceHelp err-marketPrice">
+                <span class="input-suffix" aria-hidden="true">đ</span>
+              </div>
+              <p class="field-help" id="marketPriceHelp">Giá tại nơi bán khác, ngoài Shopee — dùng để so với giá cuối cùng.</p>
+              <p class="field-error" id="err-marketPrice"></p>
+            </div>
+
+            <div class="field">
+              <label for="unitsSold">Lượt bán <span class="optional">Không bắt buộc</span></label>
+              <div class="input-wrap">
+                <input id="unitsSold" name="unitsSold" type="text" inputmode="numeric" placeholder="VD: 128" data-currency aria-describedby="err-unitsSold">
+              </div>
+              <p class="field-error" id="err-unitsSold"></p>
+            </div>
+
+            <div class="field field--full">
+              <label for="marketSourceUrl">Link nguồn giá thị trường</label>
+              <div class="input-wrap input-wrap--url">
+                <input id="marketSourceUrl" name="marketSourceUrl" type="url" inputmode="url" placeholder="https://cellphones.com.vn/... (ngoài Shopee)" spellcheck="false" aria-describedby="sourceHelper">
+              </div>
+              <p class="field-help" id="sourceHelper">Dùng link từ trang bán lẻ ngoài Shopee. Thiếu link vẫn tính được nhưng sẽ có cảnh báo.</p>
+            </div>
+
+            <div class="field field--full">
+              <label for="marketSourceDate">Ngày nguồn giá thị trường <span class="optional">Không bắt buộc</span></label>
+              <div class="input-wrap">
+                <input id="marketSourceDate" name="marketSourceDate" type="date" aria-describedby="marketSourceDateHelp err-marketSourceDate">
+              </div>
+              <p class="field-help" id="marketSourceDateHelp">Ngày bạn đối chiếu giá từ nguồn ngoài Shopee. Nguồn cũ hơn 3 ngày sẽ bị cảnh báo; thiếu ngày cũng được nhắc.</p>
+              <p class="field-error" id="err-marketSourceDate"></p>
+            </div>
+          </div>
+
+          <div class="form-message" id="formMessage" role="alert" hidden></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+              <span id="submitLabel">Lưu vào lịch sử</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="newCheckBtn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Tạo kiểm tra mới
+            </button>
+          </div>
+
+          <p class="form-footnote">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>Dữ liệu chỉ lưu trong trình duyệt của bạn (localStorage). App không gửi giá hay link đi đâu.</span>
+          </p>
+        </form>
+      </div>
+
+      <aside class="panel result-panel" id="ket-qua" aria-label="Kết quả kiểm tra">
+        <div id="resultContent" aria-live="polite"></div>
+      </aside>
+    </section>
+
+    <section class="composer-section container" id="soan-bai" aria-labelledby="composerTitle">
+      <div class="section-heading">
+        <div class="step-row">
+          <span class="step-num" aria-hidden="true">03</span>
+          <div>
+            <h2 id="composerTitle">Soạn bài đăng Facebook</h2>
+            <p>Bài viết sạch link. Link affiliate nằm riêng ở bình luận đầu tiên để bài đăng gọn gàng, dễ đọc.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="golden-card" id="goldenCard" role="status" aria-live="polite">
+        <div class="golden-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M5.6 5.6 7 7M3 12h2M19 12h2M17 7l1.4-1.4"/><path d="M8 17a4 4 0 0 1 8 0"/><path d="M3 17h18M6 21h12"/></svg>
+        </div>
+        <div class="golden-copy">
+          <p class="eyebrow">Gợi ý giờ đăng</p>
+          <h3 id="goldenTitle">Đang xem giờ đăng bài…</h3>
+          <p id="goldenDetail">DealCheck VN sẽ gợi ý khung giờ phù hợp theo giờ trên máy của bạn.</p>
+        </div>
+        <div class="golden-time">
+          <span>Giờ máy</span>
+          <strong id="goldenClock">--:--</strong>
+          <small>Khung gợi ý: 11:30–13:00 &amp; 20:00–22:30</small>
+        </div>
+      </div>
+
+      <div class="composer-alert" id="composerAlert" hidden></div>
+
+      <div class="checklist-card" id="checklistCard">
+        <div class="checklist-head">
+          <div>
+            <span class="compose-kicker">Xác minh trước khi đăng</span>
+            <h3>Checklist kiểm tra deal</h3>
+            <p>Đánh dấu đủ 4 mục để mở khóa trạng thái “Sẵn sàng đăng”.</p>
+          </div>
+          <span class="checklist-progress" id="checklistProgress" aria-label="Đã xác minh 0 trên 4 mục">0/4</span>
+        </div>
+
+        <div class="checklist-grid" id="checklistGrid" role="group" aria-label="Checklist xác minh deal">
+          <label class="check-item">
+            <input type="checkbox" data-check-key="variantMatch">
+            <span class="check-text">
+              <strong>Biến thể / cấu hình khớp</strong>
+              <small>Đúng dung lượng, màu, phiên bản so với nguồn giá.</small>
+            </span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check-key="shippingChecked">
+            <span class="check-text">
+              <strong>Đã kiểm tra phí ship</strong>
+              <small>Đã xem phí giao hàng thực tế cho địa chỉ của bạn.</small>
+            </span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check-key="voucherChecked">
+            <span class="check-text">
+              <strong>Đã kiểm tra điều kiện voucher</strong>
+              <small>Đã đọc điều kiện, hạn dùng và mức giảm tối đa.</small>
+            </span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" data-check-key="sourceDateChecked">
+            <span class="check-text">
+              <strong>Đã kiểm tra ngày của nguồn giá</strong>
+              <small>Ngày niêm yết của nguồn thị trường vẫn còn hiệu lực.</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="ready-bar" id="readyBar">
+          <div class="ready-copy" id="readyStatus" aria-live="polite"></div>
+          <button type="button" class="btn btn-ready" id="readyBtn" disabled aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span id="readyBtnLabel">Đánh dấu sẵn sàng đăng</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="composer-grid">
+        <article class="compose-card">
+          <div class="compose-head">
+            <div>
+              <span class="compose-kicker">Bài viết</span>
+              <h3>Nội dung đăng bài</h3>
+            </div>
+            <span class="compose-badge compose-badge--safe">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+              Không chứa link
+            </span>
+          </div>
+          <div class="compose-text is-empty" id="postText" tabindex="0" role="textbox" aria-readonly="true" aria-label="Nội dung bài viết Facebook, không chứa link"></div>
+          <div class="compose-foot">
+            <span class="compose-meta" id="postMeta">Chưa có nội dung</span>
+            <button type="button" class="btn btn-copy" id="copyPostBtn" data-label="Sao chép bài viết" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Sao chép bài viết</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="compose-card compose-card--comment">
+          <div class="compose-head">
+            <div>
+              <span class="compose-kicker">Bình luận đầu tiên</span>
+              <h3>Nội dung ghim bên dưới</h3>
+            </div>
+            <span class="compose-badge compose-badge--link">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></svg>
+              Chứa link affiliate
+            </span>
+          </div>
+          <div class="compose-text is-empty" id="commentText" tabindex="0" role="textbox" aria-readonly="true" aria-label="Nội dung bình luận đầu tiên, chứa link affiliate"></div>
+          <div class="compose-foot">
+            <span class="compose-meta" id="commentMeta">Chưa có link affiliate</span>
+            <button type="button" class="btn btn-copy" id="copyCommentBtn" data-label="Sao chép bình luận" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="btn-label">Sao chép bình luận</span>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <p class="composer-note">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span>Mẹo: đăng bài trước, rồi dán bình luận đầu tiên ngay khi bài vừa lên sóng. Không chèn link vào bài viết.</span>
+      </p>
+    </section>
+
+    <section class="history-section container" id="lich-su" aria-labelledby="historyTitle">
+      <div class="section-heading section-heading--split">
+        <div class="step-row">
+          <span class="step-num" aria-hidden="true">04</span>
+          <div>
+            <h2 id="historyTitle">Lịch sử kiểm tra <span class="count-pill" id="historyCount">0</span></h2>
+            <p>Lưu trên trình duyệt này. Bấm “Kiểm tra lại” để cập nhật giá, hoặc xuất/nhập JSON để sao lưu và chuyển máy.</p>
+          </div>
+        </div>
+        <div class="history-head-actions">
+          <button type="button" class="btn btn-outline" id="exportBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Xuất JSON
+          </button>
+          <button type="button" class="btn btn-outline" id="importBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>
+            Nhập JSON
+          </button>
+          <input type="file" id="importFileInput" accept=".json,application/json" hidden>
+          <button type="button" class="btn btn-outline" id="restoreDemoBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>
+            Khôi phục 3 deal demo
+          </button>
+        </div>
+      </div>
+
+      <div class="history-toolbar">
+        <div class="filter-pills" id="historyFilters" role="group" aria-label="Lọc lịch sử theo verdict"></div>
+        <span class="storage-notice" id="storageNotice" hidden>Trình duyệt đang chặn localStorage — lịch sử sẽ mất khi tải lại trang.</span>
+      </div>
+
+      <div class="import-feedback" id="importFeedback" role="alert" hidden></div>
+
+      <div class="history-grid" id="historyGrid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><path d="m9 13 2.2 2.2L15.5 11"/></svg>
+        </span>
+        <span class="brand-text">DealCheck <span>VN</span></span>
+      </div>
+      <div class="footer-rule">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <p><strong>Nguyên tắc:</strong> Không scrape Shopee, không đọc giá tự động, không bịa giá. Mọi giá đều do bạn tự nhập và đối chiếu từ nguồn ngoài Shopee.</p>
+      </div>
+      <div class="footer-meta">
+        <span>DealCheck VN © <span id="year">2026</span> · Kiểm tra giá thật trước khi đăng deal.</span>
+        <span>Built with Fireworks Nexus</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

@@ -1,7 +1,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const app = require('../app.js');
+const singleBuild = require('../scripts/build-single.js');
 
 let passed = 0;
 
@@ -25,47 +27,50 @@ console.log('\nDealCheck VN — kiểm tra logic thuần\n');
 
 console.log('1. Toán verdict với 3 deal demo');
 
-test('Demo 1 — Lỗi giá thật: giảm thật 43,5%, tiết kiệm 1.300.000đ', () => {
+test('Demo 1 — Lỗi giá thật: giá cuối 1.600.000đ, giảm thật 46,5%, tiết kiệm 1.390.000đ', () => {
   const demo = app.DEMO_DEALS[0];
-  const result = app.evaluateDeal(demo.salePrice, demo.marketPrice, demo.strikePrice);
+  const result = app.evaluateDeal(demo.salePrice, demo.marketPrice, demo.strikePrice, demo.shippingFee, demo.voucherDiscount);
   assert.equal(result.verdictKey, 'true-deal');
   assert.equal(result.verdictLabel, 'Lỗi giá thật');
-  assert.equal(result.savings, 1300000);
-  close(result.trueDiscount, (1300000 / 2990000) * 100);
-  close(result.trueDiscount, 43.47826086956522, 1e-12);
-  assert.equal(result.discountText, '43,5%');
+  assert.equal(result.finalPrice, 1600000);
+  assert.equal(result.savings, 1390000);
+  close(result.trueDiscount, (1390000 / 2990000) * 100);
+  close(result.trueDiscount, 46.48829431438127, 1e-12);
+  assert.equal(result.discountText, '46,5%');
   assert.equal(result.claimedDiscount !== null, true);
   close(result.claimedDiscount, (800000 / 2490000) * 100);
   assert.deepEqual(app.getWarnings(demo), []);
-  assert.match(app.buildVerdictReason(result), /43,5%.*≥ 40%.*Lỗi giá thật.*1\.300\.000đ/);
+  assert.match(app.buildVerdictReason(result), /46,5%.*≥ 40%.*Lỗi giá thật.*1\.390\.000đ/);
 });
 
-test('Demo 2 — Giảm thường: giảm thật 20,1%, tiết kiệm 300.000đ', () => {
+test('Demo 2 — Giảm thường: giá cuối 1.135.000đ, giảm thật 23,8%, tiết kiệm 355.000đ', () => {
   const demo = app.DEMO_DEALS[1];
-  const result = app.evaluateDeal(demo.salePrice, demo.marketPrice, demo.strikePrice);
+  const result = app.evaluateDeal(demo.salePrice, demo.marketPrice, demo.strikePrice, demo.shippingFee, demo.voucherDiscount);
   assert.equal(result.verdictKey, 'normal');
   assert.equal(result.verdictLabel, 'Giảm thường');
-  assert.equal(result.savings, 300000);
-  close(result.trueDiscount, (300000 / 1490000) * 100);
-  close(result.trueDiscount, 20.134228187919462, 1e-12);
-  assert.equal(result.discountText, '20,1%');
+  assert.equal(result.finalPrice, 1135000);
+  assert.equal(result.savings, 355000);
+  close(result.trueDiscount, (355000 / 1490000) * 100);
+  close(result.trueDiscount, 23.825503355704697, 1e-12);
+  assert.equal(result.discountText, '23,8%');
   close(result.claimedDiscount, (400000 / 1590000) * 100);
   assert.deepEqual(app.getWarnings(demo), []);
-  assert.match(app.buildVerdictReason(result), /20,1%.*10%.*Giảm thường.*300\.000đ/);
+  assert.match(app.buildVerdictReason(result), /23,8%.*10%.*Giảm thường.*355\.000đ/);
 });
 
-test('Demo 3 — Không phải deal: giá sale cao hơn thị trường, giảm thật -10,6%, tiết kiệm -50.000đ', () => {
+test('Demo 3 — Không phải deal: giá cuối 515.000đ cao hơn thị trường, giảm thật -9,6%, tiết kiệm -45.000đ', () => {
   const demo = app.DEMO_DEALS[2];
-  const result = app.evaluateDeal(demo.salePrice, demo.marketPrice, demo.strikePrice);
+  const result = app.evaluateDeal(demo.salePrice, demo.marketPrice, demo.strikePrice, demo.shippingFee, demo.voucherDiscount);
   assert.equal(result.verdictKey, 'no-deal');
   assert.equal(result.verdictLabel, 'Không phải deal');
-  assert.equal(result.savings, -50000);
-  close(result.trueDiscount, (-50000 / 470000) * 100);
-  close(result.trueDiscount, -10.638297872340425, 1e-12);
-  assert.equal(result.discountText, '-10,6%');
+  assert.equal(result.finalPrice, 515000);
+  assert.equal(result.savings, -45000);
+  close(result.trueDiscount, (-45000 / 470000) * 100);
+  close(result.trueDiscount, -9.574468085106384, 1e-12);
+  assert.equal(result.discountText, '-9,6%');
   close(result.claimedDiscount, (370000 / 890000) * 100);
   assert.deepEqual(app.getWarnings(demo), []);
-  assert.match(app.buildVerdictReason(result), /520\.000đ.*cao hơn.*470\.000đ.*50\.000đ.*Không phải deal.*-10,6%/);
+  assert.match(app.buildVerdictReason(result), /515\.000đ.*cao hơn.*470\.000đ.*45\.000đ.*Không phải deal.*-9,6%/);
 });
 
 console.log('2. Biên ngưỡng verdict');
@@ -116,6 +121,103 @@ test('Thiếu giá hợp lệ → trả về null', () => {
   assert.equal(app.evaluateDeal('', '', ''), null);
 });
 
+console.log('2b. Giá cuối cùng với phí ship và voucher');
+
+test('Giá cuối cùng = giá sale + phí ship − voucher và dùng làm mốc tính giảm thật', () => {
+  const result = app.evaluateDeal(1000000, 1500000, 1800000, 35000, 120000);
+  assert.equal(result.priceBeforeVoucher, 1035000);
+  assert.equal(result.finalPrice, 915000);
+  assert.equal(result.voucherApplied, 120000);
+  assert.equal(result.voucherCapped, false);
+  assert.equal(result.savings, 585000);
+  close(result.trueDiscount, (585000 / 1500000) * 100);
+  assert.equal(result.discountText, '39,0%');
+  assert.equal(result.verdictKey, 'normal');
+  close(result.claimedDiscount, (800000 / 1800000) * 100);
+});
+
+test('Phí ship có thể kéo verdict từ Lỗi giá thật xuống Giảm thường', () => {
+  const withoutShipping = app.evaluateDeal(600000, 1000000, 900000, 0, 0);
+  const withShipping = app.evaluateDeal(600000, 1000000, 900000, 100000, 0);
+  assert.equal(withoutShipping.verdictKey, 'true-deal');
+  assert.equal(withShipping.finalPrice, 700000);
+  assert.equal(withShipping.verdictKey, 'normal');
+  assert.equal(withShipping.discountText, '30,0%');
+});
+
+test('Voucher có thể kéo verdict từ Không phải deal lên Giảm thường', () => {
+  const withoutVoucher = app.evaluateDeal(930000, 1000000, 1200000, 0, 0);
+  const withVoucher = app.evaluateDeal(930000, 1000000, 1200000, 0, 100000);
+  assert.equal(withoutVoucher.verdictKey, 'no-deal');
+  assert.equal(withVoucher.finalPrice, 830000);
+  assert.equal(withVoucher.verdictKey, 'normal');
+  assert.equal(withVoucher.discountText, '17,0%');
+});
+
+test('Voucher vượt giá sale + phí ship → giá cuối cùng kẹp về 0, không âm', () => {
+  const result = app.evaluateDeal(300000, 1000000, 500000, 50000, 500000);
+  assert.equal(result.priceBeforeVoucher, 350000);
+  assert.equal(result.finalPrice, 0);
+  assert.equal(result.voucherApplied, 350000);
+  assert.equal(result.voucherCapped, true);
+  assert.equal(result.savings, 1000000);
+  assert.equal(result.trueDiscount, 100);
+  assert.equal(result.discountText, '100,0%');
+  assert.equal(result.verdictKey, 'true-deal');
+  assert.match(app.buildVerdictReason(result), /Giá cuối cùng.*1\.000\.000đ/);
+});
+
+test('Voucher đúng bằng giá sale + phí ship → giá cuối cùng 0 nhưng không đánh dấu vượt mức', () => {
+  const result = app.evaluateDeal(300000, 1000000, 500000, 50000, 350000);
+  assert.equal(result.finalPrice, 0);
+  assert.equal(result.voucherApplied, 350000);
+  assert.equal(result.voucherCapped, false);
+  assert.equal(result.trueDiscount, 100);
+});
+
+test('Ngưỡng 10% và 40% tính trên giá cuối cùng, không phải giá sale', () => {
+  const exactForty = app.evaluateDeal(560000, 1000000, 900000, 80000, 40000);
+  assert.equal(exactForty.finalPrice, 600000);
+  assert.equal(exactForty.verdictKey, 'true-deal');
+  assert.equal(exactForty.discountText, '40,0%');
+
+  const justBelowForty = app.evaluateDeal(560001, 1000000, 900000, 80000, 40000);
+  assert.equal(justBelowForty.finalPrice, 600001);
+  assert.equal(justBelowForty.verdictKey, 'normal');
+  assert.equal(justBelowForty.discountText, '39,99%');
+
+  const exactTen = app.evaluateDeal(880000, 1000000, 1200000, 100000, 80000);
+  assert.equal(exactTen.finalPrice, 900000);
+  assert.equal(exactTen.verdictKey, 'normal');
+  assert.equal(exactTen.discountText, '10,0%');
+
+  const justBelowTen = app.evaluateDeal(880001, 1000000, 1200000, 100000, 80000);
+  assert.equal(justBelowTen.finalPrice, 900001);
+  assert.equal(justBelowTen.verdictKey, 'no-deal');
+  assert.equal(justBelowTen.discountText, '9,99%');
+});
+
+test('Giá cuối cùng cao hơn thị trường → Không phải deal dù giá sale gốc thấp hơn', () => {
+  const result = app.evaluateDeal(450000, 470000, 890000, 60000, 0);
+  assert.equal(result.finalPrice, 510000);
+  assert.equal(result.savings, -40000);
+  assert.equal(result.verdictKey, 'no-deal');
+  assert.match(app.buildVerdictReason(result), /Giá cuối cùng 510\.000đ.*cao hơn.*470\.000đ/);
+});
+
+test('Thiếu phí ship/voucher hoặc giá trị âm → mặc định 0, tương thích dữ liệu cũ', () => {
+  const legacy = app.evaluateDeal(600000, 1000000, 900000);
+  assert.equal(legacy.shippingFee, 0);
+  assert.equal(legacy.voucherDiscount, 0);
+  assert.equal(legacy.finalPrice, 600000);
+  assert.equal(legacy.verdictKey, 'true-deal');
+
+  const negative = app.evaluateDeal(600000, 1000000, 900000, -50000, -100000);
+  assert.equal(negative.shippingFee, 0);
+  assert.equal(negative.voucherDiscount, 0);
+  assert.equal(negative.finalPrice, 600000);
+});
+
 console.log('3. Định dạng VND và phần trăm');
 
 test('Giá VND có dấu chấm phân tách hàng nghìn', () => {
@@ -134,29 +236,33 @@ test('Phần trăm dùng dấu phẩy thập phân', () => {
 
 console.log('4. Cảnh báo nguồn và giá tham chiếu');
 
+const warningNow = new Date(2026, 11, 20, 12, 0, 0);
 const validBase = {
   shopeeUrl: 'https://shopee.vn/san-pham-i.1.2',
   productName: 'Sản phẩm thử',
   salePrice: 500000,
+  shippingFee: 0,
+  voucherDiscount: 0,
   strikePrice: 700000,
   marketPrice: 650000,
   marketSourceUrl: 'https://cellphones.com.vn/san-pham.html',
+  marketSourceDate: '2026-12-19',
   unitsSold: 10
 };
 
 test('Thiếu link nguồn → cảnh báo missing-source', () => {
-  const warnings = app.getWarnings(Object.assign({}, validBase, { marketSourceUrl: '' }));
+  const warnings = app.getWarnings(Object.assign({}, validBase, { marketSourceUrl: '' }), warningNow);
   assert.ok(warnings.some((warning) => warning.code === 'missing-source'));
 });
 
 test('Link nguồn không hợp lệ → cảnh báo invalid-source', () => {
-  const warnings = app.getWarnings(Object.assign({}, validBase, { marketSourceUrl: 'cellphones' }));
+  const warnings = app.getWarnings(Object.assign({}, validBase, { marketSourceUrl: 'cellphones' }), warningNow);
   assert.ok(warnings.some((warning) => warning.code === 'invalid-source'));
 });
 
 test('Nguồn là Shopee (shopee.vn, shp.ee) → cảnh báo shopee-source', () => {
-  const shopee = app.getWarnings(Object.assign({}, validBase, { marketSourceUrl: 'https://shopee.vn/san-pham-i.1.2' }));
-  const short = app.getWarnings(Object.assign({}, validBase, { marketSourceUrl: 'https://shp.ee/abc123' }));
+  const shopee = app.getWarnings(Object.assign({}, validBase, { marketSourceUrl: 'https://shopee.vn/san-pham-i.1.2' }), warningNow);
+  const short = app.getWarnings(Object.assign({}, validBase, { marketSourceUrl: 'https://shp.ee/abc123' }), warningNow);
   assert.ok(shopee.some((warning) => warning.code === 'shopee-source'));
   assert.ok(short.some((warning) => warning.code === 'shopee-source'));
   assert.equal(app.isShopeeHost('s.shopee.vn'), true);
@@ -164,36 +270,107 @@ test('Nguồn là Shopee (shopee.vn, shp.ee) → cảnh báo shopee-source', () 
 });
 
 test('Giá thị trường > 3 lần giá sale → cảnh báo inflated-market', () => {
-  const warnings = app.getWarnings(Object.assign({}, validBase, { marketPrice: 1600000, strikePrice: 900000 }));
+  const warnings = app.getWarnings(Object.assign({}, validBase, { marketPrice: 1600000, strikePrice: 900000 }), warningNow);
   assert.ok(warnings.some((warning) => warning.code === 'inflated-market'));
 });
 
+test('Cảnh báo giá tham chiếu cao dùng giá cuối cùng; giá cuối 0 không tạo cảnh báo chia cho 0', () => {
+  const loweredByVoucher = app.getWarnings(Object.assign({}, validBase, {
+    salePrice: 1000000,
+    shippingFee: 0,
+    voucherDiscount: 800000,
+    marketPrice: 1600000,
+    strikePrice: 2000000
+  }), warningNow);
+  assert.ok(loweredByVoucher.some((warning) => warning.code === 'inflated-market'));
+
+  const zeroFinal = app.getWarnings(Object.assign({}, validBase, {
+    salePrice: 300000,
+    shippingFee: 0,
+    voucherDiscount: 500000,
+    marketPrice: 1000000,
+    strikePrice: 1200000
+  }), warningNow);
+  assert.equal(zeroFinal.some((warning) => warning.code === 'inflated-market'), false);
+});
+
 test('Giá thị trường < 50% giá gạch ngang → cảnh báo low-market-vs-strike', () => {
-  const warnings = app.getWarnings(Object.assign({}, validBase, { salePrice: 450000, strikePrice: 1000000, marketPrice: 490000 }));
+  const warnings = app.getWarnings(Object.assign({}, validBase, { salePrice: 450000, strikePrice: 1000000, marketPrice: 490000 }), warningNow);
   assert.ok(warnings.some((warning) => warning.code === 'low-market-vs-strike'));
 });
 
 test('Giá gạch ngang thấp hơn giá sale → cảnh báo strike-below-sale', () => {
-  const warnings = app.getWarnings(Object.assign({}, validBase, { salePrice: 600000, strikePrice: 500000, marketPrice: 700000 }));
+  const warnings = app.getWarnings(Object.assign({}, validBase, { salePrice: 600000, strikePrice: 500000, marketPrice: 700000 }), warningNow);
   assert.ok(warnings.some((warning) => warning.code === 'strike-below-sale'));
 });
 
 test('Dữ liệu hợp lệ ngoài Shopee → không có cảnh báo', () => {
-  assert.deepEqual(app.getWarnings(validBase), []);
+  assert.deepEqual(app.getWarnings(validBase, warningNow), []);
+});
+
+test('Parse và định dạng ngày nguồn YYYY-MM-DD, từ chối ngày không tồn tại', () => {
+  const parsed = app.parseDateOnly('2026-12-20');
+  assert.ok(parsed);
+  assert.equal(parsed.text, '2026-12-20');
+  assert.equal(parsed.year, 2026);
+  assert.equal(parsed.month, 12);
+  assert.equal(parsed.day, 20);
+  assert.equal(typeof parsed.dayNumber, 'number');
+  assert.equal(app.parseDateOnly('2024-02-29') !== null, true);
+  assert.equal(app.parseDateOnly('2025-02-29'), null);
+  assert.equal(app.parseDateOnly('2026-02-30'), null);
+  assert.equal(app.parseDateOnly('20/12/2026'), null);
+  assert.equal(app.parseDateOnly('2026-12-20T00:00:00Z'), null);
+  assert.equal(app.formatSourceDate('2026-12-20'), '20/12/2026');
+  assert.equal(app.formatSourceDate('2026-02-30'), '');
+  assert.equal(app.dateOnlyOffset(new Date(2026, 11, 20, 12, 0, 0), -3), '2026-12-17');
+  assert.equal(app.dateOnlyOffset(new Date(2026, 0, 1, 12, 0, 0), -1), '2025-12-31');
+});
+
+test('Thiếu ngày nguồn → cảnh báo missing-source-date', () => {
+  const warnings = app.getWarnings(Object.assign({}, validBase, { marketSourceDate: '' }), warningNow);
+  assert.ok(warnings.some((warning) => warning.code === 'missing-source-date'));
+});
+
+test('Ngày nguồn sai định dạng hoặc không tồn tại → cảnh báo invalid-source-date', () => {
+  const badFormat = app.getWarnings(Object.assign({}, validBase, { marketSourceDate: '20/12/2026' }), warningNow);
+  const badCalendar = app.getWarnings(Object.assign({}, validBase, { marketSourceDate: '2026-02-30' }), warningNow);
+  assert.ok(badFormat.some((warning) => warning.code === 'invalid-source-date'));
+  assert.ok(badCalendar.some((warning) => warning.code === 'invalid-source-date'));
+});
+
+test('Nguồn đúng 3 ngày tuổi chưa cảnh báo; 4 ngày tuổi → cảnh báo stale-source-date', () => {
+  const threeDays = app.getWarnings(Object.assign({}, validBase, { marketSourceDate: '2026-12-17' }), warningNow);
+  assert.equal(threeDays.some((warning) => warning.code === 'stale-source-date'), false);
+
+  const fourDays = app.getWarnings(Object.assign({}, validBase, { marketSourceDate: '2026-12-16' }), warningNow);
+  const stale = fourDays.find((warning) => warning.code === 'stale-source-date');
+  assert.ok(stale);
+  assert.match(stale.title, /cũ hơn 3 ngày/);
+  assert.match(stale.message, /4 ngày/);
+});
+
+test('Ngày nguồn tương lai không bị cảnh báo là cũ', () => {
+  const warnings = app.getWarnings(Object.assign({}, validBase, { marketSourceDate: '2026-12-21' }), warningNow);
+  assert.equal(warnings.some((warning) => warning.code === 'stale-source-date'), false);
 });
 
 console.log('5. Facebook composer: bài viết sạch link, bình luận có affiliate');
 
 test('Demo 1: bài viết không chứa URL, bình luận chứa link Shopee', () => {
   const demo = app.DEMO_DEALS[0];
-  const evaluation = app.evaluateDeal(demo.salePrice, demo.marketPrice, demo.strikePrice);
+  const evaluation = app.evaluateDeal(demo.salePrice, demo.marketPrice, demo.strikePrice, demo.shippingFee, demo.voucherDiscount);
   const post = app.generatePostText(demo, evaluation);
   const comment = app.generateFirstComment(demo);
   assert.match(post, /LỖI GIÁ THẬT/);
   assert.match(post, /1\.690\.000đ/);
+  assert.match(post, /Phí ship: \+30\.000đ/);
+  assert.match(post, /Voucher: −120\.000đ/);
+  assert.match(post, /Giá cuối cùng: 1\.600\.000đ/);
   assert.match(post, /2\.990\.000đ/);
-  assert.match(post, /43,5%/);
-  assert.match(post, /1\.300\.000đ/);
+  assert.match(post, /46,5%/);
+  assert.match(post, /1\.390\.000đ/);
+  assert.doesNotMatch(post, /43,5%|1\.300\.000đ/);
   assert.equal(app.containsUrl(post), false);
   assert.equal(/https?:\/\//i.test(post), false);
   assert.equal(/shopee\.vn|thegioididong|cellphones|gearvn/i.test(post), false);
@@ -203,22 +380,24 @@ test('Demo 1: bài viết không chứa URL, bình luận chứa link Shopee', (
 
 test('Demo 2: bài viết Giảm thường sạch link', () => {
   const demo = app.DEMO_DEALS[1];
-  const evaluation = app.evaluateDeal(demo.salePrice, demo.marketPrice, demo.strikePrice);
+  const evaluation = app.evaluateDeal(demo.salePrice, demo.marketPrice, demo.strikePrice, demo.shippingFee, demo.voucherDiscount);
   const post = app.generatePostText(demo, evaluation);
   assert.match(post, /GIẢM THƯỜNG/);
-  assert.match(post, /20,1%/);
-  assert.match(post, /300\.000đ/);
+  assert.match(post, /Giá cuối cùng: 1\.135\.000đ/);
+  assert.match(post, /23,8%/);
+  assert.match(post, /355\.000đ/);
   assert.equal(app.containsUrl(post), false);
   assert.match(app.generateFirstComment(demo), /https:\/\/shopee\.vn\//);
 });
 
 test('Demo 3: bài viết cảnh báo Không phải deal, sạch link', () => {
   const demo = app.DEMO_DEALS[2];
-  const evaluation = app.evaluateDeal(demo.salePrice, demo.marketPrice, demo.strikePrice);
+  const evaluation = app.evaluateDeal(demo.salePrice, demo.marketPrice, demo.strikePrice, demo.shippingFee, demo.voucherDiscount);
   const post = app.generatePostText(demo, evaluation);
   assert.match(post, /KHÔNG PHẢI DEAL/);
-  assert.match(post, /-10,6%/);
-  assert.match(post, /đắt hơn thị trường 50\.000đ/);
+  assert.match(post, /Giá cuối cùng: 515\.000đ/);
+  assert.match(post, /-9,6%/);
+  assert.match(post, /đắt hơn thị trường 45\.000đ/);
   assert.match(post, /41,6%/);
   assert.equal(app.containsUrl(post), false);
   const comment = app.generateFirstComment(demo);
@@ -230,7 +409,7 @@ test('Tên sản phẩm lỡ chứa URL vẫn bị loại khỏi bài viết', (
   const dirty = Object.assign({}, app.DEMO_DEALS[0], {
     productName: 'Tai nghe X1 https://shopee.vn/abc?aff=123 www.example.com'
   });
-  const evaluation = app.evaluateDeal(dirty.salePrice, dirty.marketPrice, dirty.strikePrice);
+  const evaluation = app.evaluateDeal(dirty.salePrice, dirty.marketPrice, dirty.strikePrice, dirty.shippingFee, dirty.voucherDiscount);
   const post = app.generatePostText(dirty, evaluation);
   assert.equal(app.containsUrl(post), false);
   assert.match(post, /Tai nghe X1/);
@@ -240,6 +419,25 @@ test('Tên sản phẩm lỡ chứa URL vẫn bị loại khỏi bài viết', (
 test('Thiếu link Shopee hợp lệ → bình luận đầu tiên rỗng', () => {
   assert.equal(app.generateFirstComment(Object.assign({}, validBase, { shopeeUrl: '' })), '');
   assert.equal(app.generateFirstComment(Object.assign({}, validBase, { shopeeUrl: 'shopee.vn/abc' })), '');
+});
+
+test('Bài viết dùng giá cuối cùng, nêu rõ voucher bị kẹp ở 0 và vẫn sạch link', () => {
+  const deal = Object.assign({}, validBase, {
+    salePrice: 300000,
+    shippingFee: 50000,
+    voucherDiscount: 500000,
+    strikePrice: 700000,
+    marketPrice: 1000000,
+    unitsSold: 5
+  });
+  const evaluation = app.evaluateDeal(deal.salePrice, deal.marketPrice, deal.strikePrice, deal.shippingFee, deal.voucherDiscount);
+  const post = app.generatePostText(deal, evaluation);
+  assert.match(post, /Phí ship: \+50\.000đ/);
+  assert.match(post, /Voucher: −500\.000đ/);
+  assert.match(post, /Giá cuối cùng: 0đ/);
+  assert.match(post, /Giảm thật: 100,0%/);
+  assert.match(post, /không âm/);
+  assert.equal(app.containsUrl(post), false);
 });
 
 console.log('6. Gợi ý giờ vàng');
@@ -310,6 +508,31 @@ test('Form thiếu các trường bắt buộc → báo lỗi đúng trường',
 test('Form hợp lệ (nguồn ngoài Shopee) → không lỗi; thiếu nguồn vẫn không phải lỗi chặn', () => {
   assert.deepEqual(app.validateData(validBase), {});
   assert.deepEqual(app.validateData(Object.assign({}, validBase, { marketSourceUrl: '' })), {});
+});
+
+test('Phí ship và voucher hợp lệ: bỏ trống/0 được chấp nhận, số âm hoặc không hữu hạn bị chặn', () => {
+  assert.deepEqual(app.validateData(Object.assign({}, validBase, { shippingFee: 0, voucherDiscount: 0 })), {});
+  assert.deepEqual(app.validateData(Object.assign({}, validBase, { shippingFee: 35000, voucherDiscount: 120000 })), {});
+
+  const negative = app.validateData(Object.assign({}, validBase, { shippingFee: -1, voucherDiscount: -2 }));
+  assert.match(negative.shippingFee, /không âm/);
+  assert.match(negative.voucherDiscount, /không âm/);
+
+  const invalid = app.validateData(Object.assign({}, validBase, { shippingFee: NaN, voucherDiscount: Infinity }));
+  assert.ok(invalid.shippingFee);
+  assert.ok(invalid.voucherDiscount);
+});
+
+test('Ngày nguồn bỏ trống hoặc hợp lệ được chấp nhận; ngày sai định dạng/không tồn tại bị chặn', () => {
+  assert.deepEqual(app.validateData(Object.assign({}, validBase, { marketSourceDate: '' })), {});
+  assert.deepEqual(app.validateData(Object.assign({}, validBase, { marketSourceDate: '2026-12-20' })), {});
+  assert.deepEqual(app.validateData(Object.assign({}, validBase, { marketSourceDate: '   ' })), {});
+
+  const badFormat = app.validateData(Object.assign({}, validBase, { marketSourceDate: '20/12/2026' }));
+  assert.match(badFormat.marketSourceDate, /YYYY-MM-DD/);
+
+  const badCalendar = app.validateData(Object.assign({}, validBase, { marketSourceDate: '2026-02-30' }));
+  assert.match(badCalendar.marketSourceDate, /YYYY-MM-DD/);
 });
 
 test('URL chỉ chấp nhận http/https', () => {
@@ -451,9 +674,12 @@ function demoEntry(index, overrides) {
     productName: demo.productName,
     shopeeUrl: demo.shopeeUrl,
     salePrice: demo.salePrice,
+    shippingFee: demo.shippingFee,
+    voucherDiscount: demo.voucherDiscount,
     strikePrice: demo.strikePrice,
     marketPrice: demo.marketPrice,
     marketSourceUrl: demo.marketSourceUrl,
+    marketSourceDate: demo.marketSourceDate,
     unitsSold: demo.unitsSold,
     createdAt: 1700000000000 + index * 1000,
     updatedAt: 1700000000000 + index * 1000,
@@ -471,9 +697,12 @@ test('buildExportPayload tạo object có app, version, exportedAt và entries �
   ];
   const payload = app.buildExportPayload(history, exportNow);
   assert.equal(payload.app, 'DealCheck VN');
-  assert.equal(payload.version, 1);
+  assert.equal(payload.version, 3);
   assert.equal(payload.exportedAt, new Date(exportNow).toISOString());
   assert.equal(payload.entries.length, 2);
+  assert.equal(payload.entries[0].shippingFee, 30000);
+  assert.equal(payload.entries[0].voucherDiscount, 120000);
+  assert.equal(payload.entries[0].marketSourceDate, app.DEMO_DEALS[0].marketSourceDate);
   assert.equal(payload.entries[0].isDemo, true);
   assert.deepEqual(payload.entries[0].checklist, allChecked);
   assert.equal(payload.entries[0].readyToPost, true);
@@ -496,6 +725,9 @@ test('Xuất rồi nhập lại đúng file → không thêm duplicate, giữ ng
   assert.equal(parsed.rawCount, 2);
   assert.equal(parsed.entries.length, 2);
   assert.equal(parsed.entries[0].isDemo, true);
+  assert.equal(parsed.entries[0].shippingFee, 30000);
+  assert.equal(parsed.entries[0].voucherDiscount, 120000);
+  assert.equal(parsed.entries[0].marketSourceDate, app.DEMO_DEALS[0].marketSourceDate);
   assert.deepEqual(parsed.entries[0].checklist, allChecked);
   assert.equal(parsed.entries[0].readyToPost, true);
 
@@ -597,11 +829,115 @@ test('Nhập mảng entry thô được chấp nhận; trường tùy chọn có
   assert.equal(parsed.entries.length, 1);
   assert.equal(parsed.entries[0].isDemo, false);
   assert.equal(parsed.entries[0].unitsSold, 0);
+  assert.equal(parsed.entries[0].shippingFee, 0);
+  assert.equal(parsed.entries[0].voucherDiscount, 0);
   assert.equal(parsed.entries[0].marketSourceUrl, '');
+  assert.equal(parsed.entries[0].marketSourceDate, '');
   assert.equal(parsed.entries[0].checkCount, 1);
   assert.deepEqual(parsed.entries[0].checklist, app.defaultChecklist());
   assert.equal(parsed.entries[0].readyToPost, false);
   assert.match(parsed.entries[0].id, /^deal-/);
+});
+
+test('File JSON version 1 cũ thiếu phí ship/voucher/ngày nguồn vẫn nhập được với mặc định an toàn', () => {
+  const oldEntry = Object.assign({}, demoEntry(0), {
+    shippingFee: undefined,
+    voucherDiscount: undefined,
+    marketSourceDate: undefined
+  });
+  const parsed = app.parseImportJson(JSON.stringify({ version: 1, entries: [oldEntry] }), exportNow);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.entries.length, 1);
+  assert.equal(parsed.entries[0].shippingFee, 0);
+  assert.equal(parsed.entries[0].voucherDiscount, 0);
+  assert.equal(parsed.entries[0].marketSourceDate, '');
+  const result = app.evaluateDeal(
+    parsed.entries[0].salePrice,
+    parsed.entries[0].marketPrice,
+    parsed.entries[0].strikePrice,
+    parsed.entries[0].shippingFee,
+    parsed.entries[0].voucherDiscount
+  );
+  assert.equal(result.finalPrice, 1690000);
+});
+
+test('Ngày nguồn sai kiểu/định dạng trong file nhập → từ chối toàn file, nêu deal #N và tên trường', () => {
+  const badType = app.validateImportEntry(Object.assign({}, demoEntry(0), { marketSourceDate: 20261220 }), 0, exportNow);
+  const badDate = app.validateImportEntry(Object.assign({}, demoEntry(1), { marketSourceDate: '2026-02-30' }), 1, exportNow);
+  assert.equal(badType.ok, false);
+  assert.match(badType.error, /marketSourceDate/);
+  assert.equal(badDate.ok, false);
+  assert.match(badDate.error, /marketSourceDate/);
+
+  const file = app.parseImportJson(JSON.stringify({
+    version: 3,
+    entries: [demoEntry(0), Object.assign({}, demoEntry(1), { marketSourceDate: '20/12/2026' })]
+  }), exportNow);
+  assert.equal(file.ok, false);
+  assert.match(file.error, /deal #2/);
+  assert.match(file.error, /marketSourceDate/);
+});
+
+test('Phí ship/voucher sai kiểu hoặc âm → từ chối toàn file và nêu đúng trường, deal #N', () => {
+  const badShipping = app.validateImportEntry(Object.assign({}, demoEntry(0), { shippingFee: '30000' }), 0, exportNow);
+  const badVoucher = app.validateImportEntry(Object.assign({}, demoEntry(1), { voucherDiscount: -1 }), 1, exportNow);
+  assert.equal(badShipping.ok, false);
+  assert.match(badShipping.error, /shippingFee/);
+  assert.equal(badVoucher.ok, false);
+  assert.match(badVoucher.error, /voucherDiscount/);
+
+  const file = app.parseImportJson(JSON.stringify({
+    version: 2,
+    entries: [demoEntry(0), Object.assign({}, demoEntry(1), { shippingFee: '25000' })]
+  }), exportNow);
+  assert.equal(file.ok, false);
+  assert.match(file.error, /deal #2/);
+  assert.match(file.error, /shippingFee/);
+});
+
+test('Voucher lớn hơn giá sale + phí ship vẫn nhập được; tính giá cuối cùng kẹp 0', () => {
+  const raw = Object.assign({}, demoEntry(0), {
+    salePrice: 300000,
+    shippingFee: 50000,
+    voucherDiscount: 500000
+  });
+  const parsed = app.validateImportEntry(raw, 0, exportNow);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.entry.shippingFee, 50000);
+  assert.equal(parsed.entry.voucherDiscount, 500000);
+  const result = app.evaluateDeal(
+    parsed.entry.salePrice,
+    parsed.entry.marketPrice,
+    parsed.entry.strikePrice,
+    parsed.entry.shippingFee,
+    parsed.entry.voucherDiscount
+  );
+  assert.equal(result.finalPrice, 0);
+  assert.equal(result.voucherCapped, true);
+});
+
+test('Hai deal khác phí ship hoặc voucher không bị merge coi là trùng nội dung', () => {
+  const base = demoEntry(0);
+  const differentShipping = Object.assign({}, base, { shippingFee: 45000 });
+  const differentVoucher = Object.assign({}, base, { voucherDiscount: 150000 });
+  assert.notEqual(app.entrySignature(base), app.entrySignature(differentShipping));
+  assert.notEqual(app.entrySignature(base), app.entrySignature(differentVoucher));
+
+  const merged = app.mergeImportedHistory([base], [differentShipping, differentVoucher]);
+  assert.equal(merged.added, 2);
+  assert.equal(merged.duplicates, 0);
+  assert.equal(merged.history.length, 3);
+});
+
+test('Hai deal khác ngày nguồn không bị merge coi là trùng nội dung', () => {
+  const base = demoEntry(0);
+  const differentDate = Object.assign({}, base, { marketSourceDate: '2026-12-15' });
+  assert.notEqual(app.entrySignature(base), app.entrySignature(differentDate));
+
+  const merged = app.mergeImportedHistory([base], [differentDate]);
+  assert.equal(merged.added, 1);
+  assert.equal(merged.duplicates, 0);
+  assert.equal(merged.history.length, 2);
 });
 
 test('Merge bỏ qua entry trùng nội dung dù khác id và không nhân đôi lịch sử', () => {
@@ -685,6 +1021,32 @@ test('Merge sắp xếp theo updatedAt mới nhất trước', () => {
   const merged = app.mergeImportedHistory([older], [newer]);
   assert.equal(merged.history[0].id, 'newer');
   assert.equal(merged.history[1].id, 'older');
+});
+
+console.log('11. Bản build một file offline');
+
+test('dealcheck-single.html tồn tại và khớp chính xác với nguồn hiện tại', () => {
+  assert.equal(fs.existsSync(singleBuild.SINGLE_FILE), true);
+  const onDisk = fs.readFileSync(singleBuild.SINGLE_FILE, 'utf8');
+  assert.equal(onDisk, singleBuild.renderSingleHtml());
+});
+
+test('Bản một file nhúng CSS/JS inline, không còn tham chiếu styles.css hoặc app.js', () => {
+  const single = fs.readFileSync(singleBuild.SINGLE_FILE, 'utf8');
+  assert.match(single, /<style>[\s\S]*\.price-breakdown[\s\S]*<\/style>/);
+  assert.match(single, /<script>[\s\S]*function evaluateDeal[\s\S]*<\/script>/);
+  assert.equal(/<link[^>]+rel=["']stylesheet["']/i.test(single), false);
+  assert.equal(/<script[^>]+src=/i.test(single), false);
+  assert.equal(/href=["']styles\.css["']/i.test(single), false);
+  assert.equal(/src=["']app\.js["']/i.test(single), false);
+});
+
+test('Bản một file chứa trường ngày nguồn và logic cảnh báo nguồn cũ', () => {
+  const single = fs.readFileSync(singleBuild.SINGLE_FILE, 'utf8');
+  assert.match(single, /id="marketSourceDate"/);
+  assert.match(single, /stale-source-date/);
+  assert.match(single, /SOURCE_STALE_DAYS = 3/);
+  assert.match(single, /Ngày nguồn giá thị trường/);
 });
 
 console.log('\nTất cả ' + passed + ' kiểm tra đã PASS.\n');

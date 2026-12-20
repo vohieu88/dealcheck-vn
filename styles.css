@@ -786,6 +786,15 @@ svg {
   font-weight: 550;
 }
 
+.input-wrap input[type="date"] {
+  color-scheme: light;
+}
+
+.input-wrap input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: .62;
+}
+
 .input-suffix {
   position: absolute;
   top: 50%;
@@ -1242,6 +1251,75 @@ a:focus-visible {
 .verdict-reason strong {
   color: var(--tone-dark);
   font-weight: 800;
+}
+
+.price-breakdown {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.price-breakdown-title {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .085em;
+  text-transform: uppercase;
+}
+
+.price-breakdown-rows {
+  margin-top: 6px;
+}
+
+.price-breakdown-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--line);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.price-breakdown-row strong {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.price-breakdown-row.is-total {
+  margin-top: 5px;
+  padding: 9px 10px;
+  border-bottom: 0;
+  border-radius: 10px;
+  background: var(--tone-soft);
+  color: var(--tone-dark);
+  font-weight: 800;
+}
+
+.price-breakdown-row.is-total strong {
+  color: var(--tone-dark);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.price-breakdown-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.price-breakdown-note.is-warning {
+  color: var(--amber-dark);
+  font-weight: 650;
 }
 
 .metric-grid {
@@ -2310,6 +2388,18 @@ a:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.history-prices .is-final {
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--card-soft);
+  color: var(--card-dark);
+  font-weight: 700;
+}
+
+.history-prices .is-final b {
+  color: var(--card-dark);
+}
+
 .history-prices .sep {
   color: #b5bdb8;
 }
@@ -2407,6 +2497,12 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+.history-meta b {
+  color: var(--ink-2);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
 }
 
 .history-meta a {
@@ -2978,6 +3074,7 @@ a:focus-visible {
     padding: 15px;
   }
 
+  .price-breakdown,
   .strike-box,
   .warnings {
     padding: 11px;

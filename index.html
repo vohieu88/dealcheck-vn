@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="DealCheck VN — Kiểm tra deal lỗi giá Shopee bằng giá thị trường thật, không scrape, không bịa giá. Soạn bài Facebook sạch link và bình luận affiliate riêng.">
+  <meta name="description" content="DealCheck VN — Tính giá cuối cùng sau phí ship và voucher, kiểm tra deal lỗi giá Shopee bằng giá thị trường thật, không scrape, không bịa giá. Soạn bài Facebook sạch link và bình luận affiliate riêng.">
   <meta name="theme-color" content="#f4f1e9">
   <title>DealCheck VN — Kiểm tra deal lỗi giá Shopee</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2313221c'/%3E%3Cpath d='M15 14h19l17 17-20 20-16-16Z' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='24' r='3' fill='%23f25a2b'/%3E%3C/svg%3E">
@@ -40,7 +40,7 @@
       <div class="hero-copy">
         <p class="eyebrow">Công cụ kiểm tra giá cho affiliate deal hunter</p>
         <h1 id="heroTitle">Đừng tin giá gạch ngang.<br><span class="hero-highlight">Kiểm tra giá thật.</span></h1>
-        <p class="hero-sub">Shopee hay thổi giá gạch ngang để mức giảm trông đậm hơn thực tế. Nhập giá sale và một nguồn thị trường ngoài Shopee để biết deal có thật sự đáng đăng hay không.</p>
+        <p class="hero-sub">Shopee hay thổi giá gạch ngang để mức giảm trông đậm hơn thực tế. Nhập giá sale, phí ship, voucher và một nguồn thị trường ngoài Shopee để biết giá cuối cùng có thật sự đáng đăng hay không.</p>
         <div class="hero-points" aria-label="Cam kết của DealCheck VN">
           <span class="hero-point">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
@@ -60,7 +60,7 @@
       <aside class="verdict-legend" aria-label="Thang phân loại verdict">
         <div class="legend-head">
           <span class="legend-kicker">Thang verdict</span>
-          <span class="legend-note">Tính theo giá thị trường</span>
+          <span class="legend-note">Giá cuối cùng vs giá thị trường</span>
         </div>
         <div class="legend-row legend-row--true">
           <span class="legend-badge">Lỗi giá thật</span>
@@ -75,11 +75,11 @@
         <div class="legend-row legend-row--bad">
           <span class="legend-badge">Không phải deal</span>
           <strong>&lt; 10%</strong>
-          <small>Hoặc giá sale cao hơn giá thị trường</small>
+          <small>Hoặc giá cuối cùng cao hơn giá thị trường</small>
         </div>
         <div class="legend-foot">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-          <span>Giảm thật = (Giá thị trường − Giá sale) ÷ Giá thị trường</span>
+          <span>Giá cuối cùng = Giá sale + Phí ship − Voucher (không âm)</span>
         </div>
       </aside>
     </section>
@@ -103,7 +103,7 @@
             <span class="step-num" aria-hidden="true">01</span>
             <div>
               <h2>Nhập thông tin deal</h2>
-              <p>Giá thị trường là mốc để tính mức giảm thật — không phải giá gạch ngang của Shopee.</p>
+              <p>Giá cuối cùng = giá sale + phí ship − voucher. Verdict so giá cuối cùng với giá thị trường, không dùng giá gạch ngang.</p>
             </div>
           </div>
         </div>
@@ -152,12 +152,32 @@
             </div>
 
             <div class="field">
+              <label for="shippingFee">Phí ship <span class="optional">Không bắt buộc</span></label>
+              <div class="input-wrap input-wrap--suffix">
+                <input id="shippingFee" name="shippingFee" type="text" inputmode="numeric" placeholder="VD: 30.000" data-currency aria-describedby="shippingFeeHelp err-shippingFee">
+                <span class="input-suffix" aria-hidden="true">đ</span>
+              </div>
+              <p class="field-help" id="shippingFeeHelp">Cộng vào giá sale để tính giá cuối cùng. Bỏ trống nếu miễn phí ship.</p>
+              <p class="field-error" id="err-shippingFee"></p>
+            </div>
+
+            <div class="field">
+              <label for="voucherDiscount">Voucher giảm giá <span class="optional">Không bắt buộc</span></label>
+              <div class="input-wrap input-wrap--suffix">
+                <input id="voucherDiscount" name="voucherDiscount" type="text" inputmode="numeric" placeholder="VD: 120.000" data-currency aria-describedby="voucherDiscountHelp err-voucherDiscount">
+                <span class="input-suffix" aria-hidden="true">đ</span>
+              </div>
+              <p class="field-help" id="voucherDiscountHelp">Trừ khỏi giá sale + phí ship; giá cuối cùng không thể âm.</p>
+              <p class="field-error" id="err-voucherDiscount"></p>
+            </div>
+
+            <div class="field">
               <label for="marketPrice">Giá thị trường</label>
               <div class="input-wrap input-wrap--suffix">
                 <input id="marketPrice" name="marketPrice" type="text" inputmode="numeric" placeholder="VD: 2.990.000" data-currency aria-describedby="marketPriceHelp err-marketPrice">
                 <span class="input-suffix" aria-hidden="true">đ</span>
               </div>
-              <p class="field-help" id="marketPriceHelp">Giá tại nơi bán khác, ngoài Shopee.</p>
+              <p class="field-help" id="marketPriceHelp">Giá tại nơi bán khác, ngoài Shopee — dùng để so với giá cuối cùng.</p>
               <p class="field-error" id="err-marketPrice"></p>
             </div>
 
@@ -175,6 +195,15 @@
                 <input id="marketSourceUrl" name="marketSourceUrl" type="url" inputmode="url" placeholder="https://cellphones.com.vn/... (ngoài Shopee)" spellcheck="false" aria-describedby="sourceHelper">
               </div>
               <p class="field-help" id="sourceHelper">Dùng link từ trang bán lẻ ngoài Shopee. Thiếu link vẫn tính được nhưng sẽ có cảnh báo.</p>
+            </div>
+
+            <div class="field field--full">
+              <label for="marketSourceDate">Ngày nguồn giá thị trường <span class="optional">Không bắt buộc</span></label>
+              <div class="input-wrap">
+                <input id="marketSourceDate" name="marketSourceDate" type="date" aria-describedby="marketSourceDateHelp err-marketSourceDate">
+              </div>
+              <p class="field-help" id="marketSourceDateHelp">Ngày bạn đối chiếu giá từ nguồn ngoài Shopee. Nguồn cũ hơn 3 ngày sẽ bị cảnh báo; thiếu ngày cũng được nhắc.</p>
+              <p class="field-error" id="err-marketSourceDate"></p>
             </div>
           </div>
 

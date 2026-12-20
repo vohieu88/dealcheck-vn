@@ -5,6 +5,7 @@
    Quy tắc bất biến:
    - Không scrape Shopee, không tự đọc giá, không bịa giá.
    - Mọi giá đều do người dùng tự nhập.
+   - Giá cuối cùng = giá sale + phí ship − voucher (không âm); verdict dùng giá cuối cùng.
    - Giá thị trường phải đến từ nguồn ngoài Shopee.
    ========================================================================== */
 
@@ -12,9 +13,11 @@
   'use strict';
 
   const STORAGE_KEY = 'dealcheck-vn:history:v1';
-  const SEED_KEY = 'dealcheck-vn:demo-seeded:v1';
+  const SEED_KEY = 'dealcheck-vn:demo-seeded:v3';
   const EXPORT_APP = 'DealCheck VN';
-  const EXPORT_VERSION = 1;
+  const EXPORT_VERSION = 3;
+  const SOURCE_STALE_DAYS = 3;
+  const DAY_MS = 24 * 60 * 60 * 1000;
 
   const CHECKLIST_ITEMS = Object.freeze([
     Object.freeze({ key: 'variantMatch', label: 'Biến thể / cấu hình khớp', shortLabel: 'Biến thể khớp' }),
@@ -56,6 +59,8 @@
     26 * 60 * 60 * 1000
   ]);
 
+  const DEMO_SOURCE_AGE_DAYS = Object.freeze([0, 1, 2]);
+
   // Dữ liệu demo được ghi rõ là "Dữ liệu demo" trong UI.
   // Giá và link chỉ mang tính minh họa, không phải báo giá trực tiếp.
   const DEMO_DEALS = Object.freeze([
@@ -65,9 +70,12 @@
       productName: 'Tai nghe Bluetooth chống ồn X1 Pro',
       shopeeUrl: 'https://shopee.vn/tai-nghe-bluetooth-chong-on-x1-pro-i.123456789.9876543210',
       salePrice: 1690000,
+      shippingFee: 30000,
+      voucherDiscount: 120000,
       strikePrice: 2490000,
       marketPrice: 2990000,
       marketSourceUrl: 'https://www.thegioididong.com/tai-nghe/tai-nghe-bluetooth',
+      marketSourceDate: dateOnlyOffset(Date.now(), -DEMO_SOURCE_AGE_DAYS[0]),
       unitsSold: 128
     }),
     Object.freeze({
@@ -76,9 +84,12 @@
       productName: 'Nồi chiên không dầu 5.5L nồi đơn',
       shopeeUrl: 'https://shopee.vn/noi-chien-khong-dau-5-5l-i.234567891.8765432109',
       salePrice: 1190000,
+      shippingFee: 25000,
+      voucherDiscount: 80000,
       strikePrice: 1590000,
       marketPrice: 1490000,
       marketSourceUrl: 'https://cellphones.com.vn/noi-chien-khong-dau.html',
+      marketSourceDate: dateOnlyOffset(Date.now(), -DEMO_SOURCE_AGE_DAYS[1]),
       unitsSold: 86
     }),
     Object.freeze({
@@ -87,9 +98,12 @@
       productName: 'Sạc dự phòng 20.000mAh sạc nhanh 22.5W',
       shopeeUrl: 'https://shopee.vn/sac-du-phong-20000mah-22-5w-i.345678912.7654321098',
       salePrice: 520000,
+      shippingFee: 35000,
+      voucherDiscount: 40000,
       strikePrice: 890000,
       marketPrice: 470000,
       marketSourceUrl: 'https://gearvn.com/pin-sac-du-phong',
+      marketSourceDate: dateOnlyOffset(Date.now(), -DEMO_SOURCE_AGE_DAYS[2]),
       unitsSold: 214
     })
   ]);
@@ -109,8 +123,11 @@
     { key: 'shopeeUrl', inputId: 'shopeeUrl', errId: 'err-shopeeUrl' },
     { key: 'productName', inputId: 'productName', errId: 'err-productName' },
     { key: 'salePrice', inputId: 'salePrice', errId: 'err-salePrice' },
+    { key: 'shippingFee', inputId: 'shippingFee', errId: 'err-shippingFee' },
+    { key: 'voucherDiscount', inputId: 'voucherDiscount', errId: 'err-voucherDiscount' },
     { key: 'strikePrice', inputId: 'strikePrice', errId: 'err-strikePrice' },
     { key: 'marketPrice', inputId: 'marketPrice', errId: 'err-marketPrice' },
+    { key: 'marketSourceDate', inputId: 'marketSourceDate', errId: 'err-marketSourceDate' },
     { key: 'unitsSold', inputId: 'unitsSold', errId: 'err-unitsSold' }
   ]);
 
@@ -283,6 +300,80 @@
     return pad2(date.getHours()) + ':' + pad2(date.getMinutes()) + ' · ' + formatDate(timestamp);
   }
 
+  function coerceDate(value) {
+    let date;
+    if (value instanceof Date) {
+      date = new Date(value.getTime());
+    } else if (typeof value === 'number') {
+      date = new Date(value);
+    } else if (typeof value === 'string' && value.trim()) {
+      date = new Date(value);
+    } else {
+      date = new Date();
+    }
+    return Number.isNaN(date.getTime()) ? new Date() : date;
+  }
+
+  function createUtcDate(year, month, day) {
+    const date = new Date(0);
+    date.setUTCHours(0, 0, 0, 0);
+    date.setUTCFullYear(year, month - 1, day);
+    return date;
+  }
+
+  function parseDateOnly(value) {
+    if (typeof value !== 'string') {
+      return null;
+    }
+    const text = value.trim();
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+    if (!match) {
+      return null;
+    }
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) {
+      return null;
+    }
+    const date = createUtcDate(year, month, day);
+    if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+      return null;
+    }
+    return {
+      text: text,
+      year: year,
+      month: month,
+      day: day,
+      dayNumber: Math.floor(date.getTime() / DAY_MS)
+    };
+  }
+
+  function dateOnlyOffset(reference, offsetDays) {
+    const date = coerceDate(reference);
+    const shifted = createUtcDate(date.getFullYear(), date.getMonth() + 1, date.getDate() + (Number(offsetDays) || 0));
+    return String(shifted.getUTCFullYear()).padStart(4, '0') + '-' + pad2(shifted.getUTCMonth() + 1) + '-' + pad2(shifted.getUTCDate());
+  }
+
+  function formatSourceDate(value) {
+    const parsed = parseDateOnly(value);
+    if (!parsed) {
+      return '';
+    }
+    return pad2(parsed.day) + '/' + pad2(parsed.month) + '/' + String(parsed.year).padStart(4, '0');
+  }
+
+  function getMarketSourceAgeDays(value, now) {
+    const parsed = parseDateOnly(value);
+    if (!parsed) {
+      return null;
+    }
+    const reference = coerceDate(now);
+    const today = createUtcDate(reference.getFullYear(), reference.getMonth() + 1, reference.getDate());
+    const todayNumber = Math.floor(today.getTime() / DAY_MS);
+    return todayNumber - parsed.dayNumber;
+  }
+
   function relativeTime(timestamp, now) {
     const ts = Number(timestamp);
     if (!Number.isFinite(ts)) {
@@ -315,21 +406,27 @@
      Verdict math
      ------------------------------------------------------------------------ */
 
-  function evaluateDeal(salePrice, marketPrice, strikePrice) {
+  function evaluateDeal(salePrice, marketPrice, strikePrice, shippingFee, voucherDiscount) {
     const sale = toNumber(salePrice);
     const market = toNumber(marketPrice);
     const strike = toNumber(strikePrice);
+    const shipping = Math.max(0, toNumber(shippingFee));
+    const voucher = Math.max(0, toNumber(voucherDiscount));
 
     if (!(sale > 0) || !(market > 0)) {
       return null;
     }
 
-    const savings = market - sale;
+    const priceBeforeVoucher = sale + shipping;
+    const finalPrice = Math.max(0, priceBeforeVoucher - voucher);
+    const voucherApplied = Math.min(voucher, priceBeforeVoucher);
+    const voucherCapped = voucher > priceBeforeVoucher;
+    const savings = market - finalPrice;
     const trueDiscount = (savings / market) * 100;
     let verdictKey;
 
     // Dùng so sánh nhân để tránh sai số dấu phẩy động ở đúng ngưỡng 10% / 40%.
-    if (sale > market) {
+    if (finalPrice > market) {
       verdictKey = 'no-deal';
     } else if (savings * 100 >= market * 40) {
       verdictKey = 'true-deal';
@@ -344,6 +441,12 @@
 
     return {
       salePrice: sale,
+      shippingFee: shipping,
+      voucherDiscount: voucher,
+      priceBeforeVoucher: priceBeforeVoucher,
+      voucherApplied: voucherApplied,
+      voucherCapped: voucherCapped,
+      finalPrice: finalPrice,
       marketPrice: market,
       strikePrice: strike > 0 ? strike : 0,
       savings: savings,
@@ -361,13 +464,13 @@
       return '';
     }
     if (result.verdictKey === 'true-deal') {
-      return 'Giảm thật ' + result.discountText + ' (≥ 40%) → Lỗi giá thật. Giá sale thấp hơn giá thị trường ' + formatVnd(result.savings) + '.';
+      return 'Giảm thật ' + result.discountText + ' (≥ 40%) → Lỗi giá thật. Giá cuối cùng thấp hơn giá thị trường ' + formatVnd(result.savings) + '.';
     }
     if (result.verdictKey === 'normal') {
-      return 'Giảm thật ' + result.discountText + ' (từ 10% đến dưới 40%) → Giảm thường. Giá sale thấp hơn giá thị trường ' + formatVnd(result.savings) + '.';
+      return 'Giảm thật ' + result.discountText + ' (từ 10% đến dưới 40%) → Giảm thường. Giá cuối cùng thấp hơn giá thị trường ' + formatVnd(result.savings) + '.';
     }
     if (result.savings < 0) {
-      return 'Giá sale ' + formatVnd(result.salePrice) + ' cao hơn giá thị trường ' + formatVnd(result.marketPrice) + ' (' + formatVnd(Math.abs(result.savings)) + ') → Không phải deal. Mức giảm thật là ' + result.discountText + '.';
+      return 'Giá cuối cùng ' + formatVnd(result.finalPrice) + ' cao hơn giá thị trường ' + formatVnd(result.marketPrice) + ' (' + formatVnd(Math.abs(result.savings)) + ') → Không phải deal. Mức giảm thật là ' + result.discountText + '.';
     }
     return 'Giảm thật ' + result.discountText + ' (< 10%) → Không phải deal. Mức tiết kiệm chỉ ' + formatVnd(result.savings) + '.';
   }
@@ -376,7 +479,7 @@
      Warnings: missing source + unreliable reference price heuristics
      ------------------------------------------------------------------------ */
 
-  function getWarnings(data) {
+  function getWarnings(data, now) {
     const warnings = [];
     const sourceRaw = String((data && data.marketSourceUrl) || '').trim();
     const sourceUrl = parseHttpUrl(sourceRaw);
@@ -401,16 +504,44 @@
       });
     }
 
+    const sourceDateRaw = String((data && data.marketSourceDate) || '').trim();
+    const sourceDateParsed = parseDateOnly(sourceDateRaw);
+    if (!sourceDateRaw) {
+      warnings.push({
+        code: 'missing-source-date',
+        title: 'Thiếu ngày nguồn giá',
+        message: 'Chưa nhập ngày của nguồn giá thị trường. Hãy ghi ngày bạn đối chiếu để kiểm tra độ mới của nguồn.'
+      });
+    } else if (!sourceDateParsed) {
+      warnings.push({
+        code: 'invalid-source-date',
+        title: 'Ngày nguồn giá không hợp lệ',
+        message: 'Ngày nguồn giá cần có định dạng YYYY-MM-DD và là một ngày hợp lệ.'
+      });
+    } else {
+      const sourceAgeDays = getMarketSourceAgeDays(sourceDateRaw, now);
+      if (sourceAgeDays > SOURCE_STALE_DAYS) {
+        warnings.push({
+          code: 'stale-source-date',
+          title: 'Nguồn giá đã cũ hơn ' + SOURCE_STALE_DAYS + ' ngày',
+          message: 'Ngày nguồn giá cách hôm nay ' + sourceAgeDays + ' ngày. Hãy kiểm tra lại giá thị trường trước khi đăng.'
+        });
+      }
+    }
+
     const sale = toNumber(data && data.salePrice);
     const market = toNumber(data && data.marketPrice);
     const strike = toNumber(data && data.strikePrice);
+    const shipping = Math.max(0, toNumber(data && data.shippingFee));
+    const voucher = Math.max(0, toNumber(data && data.voucherDiscount));
+    const finalPrice = Math.max(0, sale + shipping - voucher);
 
     if (sale > 0 && market > 0) {
-      if (market > sale * 3) {
+      if (finalPrice > 0 && market > finalPrice * 3) {
         warnings.push({
           code: 'inflated-market',
           title: 'Giá tham chiếu cao bất thường',
-          message: 'Giá thị trường đang gấp ' + formatMultiplier(market / sale) + ' lần giá sale. Có thể giá bị thổi hoặc nhập sai đơn vị — hãy kiểm tra lại nguồn.'
+          message: 'Giá thị trường đang gấp ' + formatMultiplier(market / finalPrice) + ' lần giá cuối cùng. Có thể giá bị thổi hoặc nhập sai đơn vị — hãy kiểm tra lại nguồn.'
         });
       }
 
@@ -557,7 +688,7 @@
   }
 
   function generatePostText(data, evaluation) {
-    const result = evaluation || evaluateDeal(data.salePrice, data.marketPrice, data.strikePrice);
+    const result = evaluation || evaluateDeal(data.salePrice, data.marketPrice, data.strikePrice, data.shippingFee, data.voucherDiscount);
     if (!result) {
       return '';
     }
@@ -578,7 +709,14 @@
 
     lines.push('');
     lines.push('💰 Giá sale: ' + formatVnd(result.salePrice));
+    lines.push('🚚 Phí ship: +' + formatVnd(result.shippingFee));
+    lines.push('🎟️ Voucher: −' + formatVnd(result.voucherDiscount));
+    lines.push('💵 Giá cuối cùng: ' + formatVnd(result.finalPrice));
     lines.push('📊 Giá thị trường: ' + formatVnd(result.marketPrice));
+
+    if (result.voucherCapped) {
+      lines.push('ℹ️ Voucher vượt giá trị đơn nên giá cuối cùng được giữ ở 0đ, không âm.');
+    }
 
     if (result.verdictKey === 'no-deal') {
       if (savings < 0) {
@@ -593,7 +731,7 @@
     }
 
     if (claimed !== null) {
-      lines.push('🏷️ Giá gạch ngang Shopee: ' + formatVnd(result.strikePrice) + ' (giảm ' + formatPercent(claimed) + ' theo niêm yết).');
+      lines.push('🏷️ Giá gạch ngang Shopee: ' + formatVnd(result.strikePrice) + ' (giảm ' + formatPercent(claimed) + ' theo giá sale niêm yết).');
     }
 
     if (data.unitsSold > 0) {
@@ -630,7 +768,7 @@
     if (!url) {
       return '';
     }
-    const result = evaluation || evaluateDeal(data.salePrice, data.marketPrice, data.strikePrice);
+    const result = evaluation || evaluateDeal(data.salePrice, data.marketPrice, data.strikePrice, data.shippingFee, data.voucherDiscount);
     const lead = result && result.verdictKey === 'no-deal'
       ? '🔎 Xem sản phẩm (cân nhắc kỹ trước khi mua): '
       : '🛒 Mua tại đây: ';
@@ -752,6 +890,16 @@
     return typeof value === 'number' && Number.isFinite(value) && value > 0;
   }
 
+  function readOptionalNonNegativeNumber(raw, key) {
+    if (raw[key] === undefined || raw[key] === null) {
+      return { ok: true, value: 0 };
+    }
+    if (typeof raw[key] !== 'number' || !Number.isFinite(raw[key]) || raw[key] < 0) {
+      return { ok: false, error: '"' + key + '" phải là số không âm.' };
+    }
+    return { ok: true, value: raw[key] };
+  }
+
   function validateImportEntry(raw, index, now) {
     const timestamp = typeof now === 'number' ? now : Date.now();
     if (!isPlainObject(raw)) {
@@ -777,12 +925,34 @@
       return { ok: false, error: '"marketPrice" phải là số lớn hơn 0.' };
     }
 
+    const shippingResult = readOptionalNonNegativeNumber(raw, 'shippingFee');
+    if (!shippingResult.ok) {
+      return shippingResult;
+    }
+    const voucherResult = readOptionalNonNegativeNumber(raw, 'voucherDiscount');
+    if (!voucherResult.ok) {
+      return voucherResult;
+    }
+    const shippingFee = shippingResult.value;
+    const voucherDiscount = voucherResult.value;
+
     let marketSourceUrl = '';
     if (raw.marketSourceUrl !== undefined && raw.marketSourceUrl !== null) {
       if (typeof raw.marketSourceUrl !== 'string') {
         return { ok: false, error: '"marketSourceUrl" phải là chuỗi.' };
       }
       marketSourceUrl = raw.marketSourceUrl.trim();
+    }
+
+    let marketSourceDate = '';
+    if (raw.marketSourceDate !== undefined && raw.marketSourceDate !== null) {
+      if (typeof raw.marketSourceDate !== 'string') {
+        return { ok: false, error: '"marketSourceDate" phải là chuỗi.' };
+      }
+      marketSourceDate = raw.marketSourceDate.trim();
+      if (marketSourceDate && !parseDateOnly(marketSourceDate)) {
+        return { ok: false, error: '"marketSourceDate" phải có định dạng YYYY-MM-DD hợp lệ.' };
+      }
     }
 
     let unitsSold = 0;
@@ -864,6 +1034,9 @@
       }
       lastCheck = {
         salePrice: typeof raw.lastCheck.salePrice === 'number' && Number.isFinite(raw.lastCheck.salePrice) ? raw.lastCheck.salePrice : 0,
+        shippingFee: typeof raw.lastCheck.shippingFee === 'number' && Number.isFinite(raw.lastCheck.shippingFee) && raw.lastCheck.shippingFee >= 0 ? raw.lastCheck.shippingFee : 0,
+        voucherDiscount: typeof raw.lastCheck.voucherDiscount === 'number' && Number.isFinite(raw.lastCheck.voucherDiscount) && raw.lastCheck.voucherDiscount >= 0 ? raw.lastCheck.voucherDiscount : 0,
+        finalPrice: typeof raw.lastCheck.finalPrice === 'number' && Number.isFinite(raw.lastCheck.finalPrice) && raw.lastCheck.finalPrice >= 0 ? raw.lastCheck.finalPrice : 0,
         marketPrice: typeof raw.lastCheck.marketPrice === 'number' && Number.isFinite(raw.lastCheck.marketPrice) ? raw.lastCheck.marketPrice : 0,
         strikePrice: typeof raw.lastCheck.strikePrice === 'number' && Number.isFinite(raw.lastCheck.strikePrice) ? raw.lastCheck.strikePrice : 0,
         trueDiscount: raw.lastCheck.trueDiscount,
@@ -880,9 +1053,12 @@
         productName: productName,
         shopeeUrl: raw.shopeeUrl.trim(),
         salePrice: raw.salePrice,
+        shippingFee: shippingFee,
+        voucherDiscount: voucherDiscount,
         strikePrice: raw.strikePrice,
         marketPrice: raw.marketPrice,
         marketSourceUrl: marketSourceUrl,
+        marketSourceDate: marketSourceDate,
         unitsSold: unitsSold,
         createdAt: createdAt,
         updatedAt: updatedAt,
@@ -942,9 +1118,12 @@
       String((entry && entry.productName) || '').replace(/\s+/g, ' ').trim(),
       String((entry && entry.shopeeUrl) || '').trim(),
       Number(entry && entry.salePrice) || 0,
+      Math.max(0, Number(entry && entry.shippingFee) || 0),
+      Math.max(0, Number(entry && entry.voucherDiscount) || 0),
       Number(entry && entry.strikePrice) || 0,
       Number(entry && entry.marketPrice) || 0,
       String((entry && entry.marketSourceUrl) || '').trim(),
+      String((entry && entry.marketSourceDate) || '').trim(),
       Math.max(0, Math.round(Number(entry && entry.unitsSold) || 0)),
       Boolean(entry && entry.isDemo),
       CHECKLIST_ITEMS.map(function (item) { return Boolean(checklist[item.key]); })
@@ -959,6 +1138,9 @@
     if (entry && isPlainObject(entry.lastCheck) && typeof entry.lastCheck.trueDiscount === 'number' && VERDICT_META[entry.lastCheck.verdictKey]) {
       lastCheck = {
         salePrice: Number(entry.lastCheck.salePrice) || 0,
+        shippingFee: Math.max(0, Number(entry.lastCheck.shippingFee) || 0),
+        voucherDiscount: Math.max(0, Number(entry.lastCheck.voucherDiscount) || 0),
+        finalPrice: Math.max(0, Number(entry.lastCheck.finalPrice) || 0),
         marketPrice: Number(entry.lastCheck.marketPrice) || 0,
         strikePrice: Number(entry.lastCheck.strikePrice) || 0,
         trueDiscount: entry.lastCheck.trueDiscount,
@@ -972,9 +1154,12 @@
       productName: String((entry && entry.productName) || ''),
       shopeeUrl: String((entry && entry.shopeeUrl) || ''),
       salePrice: Number(entry && entry.salePrice) || 0,
+      shippingFee: Math.max(0, Number(entry && entry.shippingFee) || 0),
+      voucherDiscount: Math.max(0, Number(entry && entry.voucherDiscount) || 0),
       strikePrice: Number(entry && entry.strikePrice) || 0,
       marketPrice: Number(entry && entry.marketPrice) || 0,
       marketSourceUrl: String((entry && entry.marketSourceUrl) || ''),
+      marketSourceDate: parseDateOnly(entry && entry.marketSourceDate) ? String(entry.marketSourceDate).trim() : '',
       unitsSold: Math.max(0, Math.round(Number(entry && entry.unitsSold) || 0)),
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -1089,15 +1274,19 @@
     const createdAt = Number(raw.createdAt) || Date.now();
     const updatedAt = Number(raw.updatedAt) || createdAt;
     const checklist = sanitizeChecklist(raw.checklist);
+    const sourceDateParsed = parseDateOnly(raw.marketSourceDate);
     return {
       id: String(raw.id),
       isDemo: Boolean(raw.isDemo),
       productName: String(raw.productName || ''),
       shopeeUrl: String(raw.shopeeUrl || ''),
       salePrice: salePrice,
+      shippingFee: Math.max(0, toNumber(raw.shippingFee)),
+      voucherDiscount: Math.max(0, toNumber(raw.voucherDiscount)),
       strikePrice: Math.max(0, toNumber(raw.strikePrice)),
       marketPrice: marketPrice,
       marketSourceUrl: String(raw.marketSourceUrl || ''),
+      marketSourceDate: sourceDateParsed ? sourceDateParsed.text : '',
       unitsSold: Math.max(0, Math.round(toNumber(raw.unitsSold))),
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -1133,9 +1322,12 @@
         productName: demo.productName,
         shopeeUrl: demo.shopeeUrl,
         salePrice: demo.salePrice,
+        shippingFee: demo.shippingFee,
+        voucherDiscount: demo.voucherDiscount,
         strikePrice: demo.strikePrice,
         marketPrice: demo.marketPrice,
         marketSourceUrl: demo.marketSourceUrl,
+        marketSourceDate: dateOnlyOffset(now, -DEMO_SOURCE_AGE_DAYS[index]),
         unitsSold: demo.unitsSold,
         createdAt: timestamp,
         updatedAt: timestamp,
@@ -1158,11 +1350,21 @@
     if (!(data.salePrice > 0)) {
       errors.salePrice = 'Nhập giá sale lớn hơn 0.';
     }
+    if (data.shippingFee !== undefined && (typeof data.shippingFee !== 'number' || !Number.isFinite(data.shippingFee) || data.shippingFee < 0)) {
+      errors.shippingFee = 'Phí ship cần là số không âm.';
+    }
+    if (data.voucherDiscount !== undefined && (typeof data.voucherDiscount !== 'number' || !Number.isFinite(data.voucherDiscount) || data.voucherDiscount < 0)) {
+      errors.voucherDiscount = 'Voucher cần là số không âm.';
+    }
     if (!(data.strikePrice > 0)) {
       errors.strikePrice = 'Nhập giá gạch ngang lớn hơn 0.';
     }
     if (!(data.marketPrice > 0)) {
       errors.marketPrice = 'Nhập giá thị trường lớn hơn 0.';
+    }
+    const sourceDate = typeof data.marketSourceDate === 'string' ? data.marketSourceDate.trim() : data.marketSourceDate;
+    if (sourceDate !== undefined && sourceDate !== null && sourceDate !== '' && !parseDateOnly(sourceDate)) {
+      errors.marketSourceDate = 'Ngày nguồn giá cần có định dạng YYYY-MM-DD hợp lệ.';
     }
     if (!Number.isInteger(data.unitsSold) || data.unitsSold < 0) {
       errors.unitsSold = 'Lượt bán cần là số nguyên không âm.';
@@ -1175,9 +1377,12 @@
       data.shopeeUrl,
       data.productName,
       data.salePrice,
+      Math.max(0, Number(data.shippingFee) || 0),
+      Math.max(0, Number(data.voucherDiscount) || 0),
       data.strikePrice,
       data.marketPrice,
       data.marketSourceUrl,
+      String(data.marketSourceDate || '').trim(),
       data.unitsSold
     ]);
   }
@@ -1209,10 +1414,10 @@
     const ids = [
       'navHistoryCount', 'demoButtons', 'dealForm', 'formPanel',
       'contextBanner', 'contextBannerText', 'contextBannerAction',
-      'shopeeUrl', 'productName', 'salePrice', 'strikePrice', 'marketPrice',
-      'unitsSold', 'marketSourceUrl',
-      'err-shopeeUrl', 'err-productName', 'err-salePrice', 'err-strikePrice',
-      'err-marketPrice', 'err-unitsSold',
+      'shopeeUrl', 'productName', 'salePrice', 'shippingFee', 'voucherDiscount', 'strikePrice', 'marketPrice',
+      'unitsSold', 'marketSourceUrl', 'marketSourceDate',
+      'err-shopeeUrl', 'err-productName', 'err-salePrice', 'err-shippingFee', 'err-voucherDiscount', 'err-strikePrice',
+      'err-marketPrice', 'err-marketSourceDate', 'err-unitsSold',
       'sourceHelper', 'formMessage', 'submitBtn', 'submitLabel', 'newCheckBtn',
       'resultContent', 'goldenCard', 'goldenTitle', 'goldenDetail', 'goldenClock',
       'composerAlert', 'postText', 'postMeta', 'copyPostBtn',
@@ -1234,9 +1439,12 @@
       shopeeUrl: dom.shopeeUrl.value.trim(),
       productName: dom.productName.value.replace(/\s+/g, ' ').trim(),
       salePrice: toNumber(dom.salePrice.value),
+      shippingFee: toNumber(dom.shippingFee.value),
+      voucherDiscount: toNumber(dom.voucherDiscount.value),
       strikePrice: toNumber(dom.strikePrice.value),
       marketPrice: toNumber(dom.marketPrice.value),
       marketSourceUrl: dom.marketSourceUrl.value.trim(),
+      marketSourceDate: dom.marketSourceDate.value.trim(),
       unitsSold: toNumber(dom.unitsSold.value)
     };
   }
@@ -1245,9 +1453,12 @@
     dom.shopeeUrl.value = data.shopeeUrl || '';
     dom.productName.value = data.productName || '';
     dom.salePrice.value = data.salePrice > 0 ? formatVndNumber(data.salePrice) : '';
+    dom.shippingFee.value = data.shippingFee > 0 ? formatVndNumber(data.shippingFee) : '';
+    dom.voucherDiscount.value = data.voucherDiscount > 0 ? formatVndNumber(data.voucherDiscount) : '';
     dom.strikePrice.value = data.strikePrice > 0 ? formatVndNumber(data.strikePrice) : '';
     dom.marketPrice.value = data.marketPrice > 0 ? formatVndNumber(data.marketPrice) : '';
     dom.marketSourceUrl.value = data.marketSourceUrl || '';
+    dom.marketSourceDate.value = parseDateOnly(data.marketSourceDate) ? data.marketSourceDate.trim() : '';
     dom.unitsSold.value = data.unitsSold > 0 ? formatVndNumber(data.unitsSold) : '';
   }
 
@@ -1423,8 +1634,8 @@
     const isHalfway = hasSale !== hasMarket;
     const title = isHalfway ? 'Cần thêm một con số' : 'Chưa có gì để phán xét';
     const description = isHalfway
-      ? 'Nhập đủ giá sale và giá thị trường để xem mức giảm thật cùng verdict.'
-      : 'Nhập giá sale và giá thị trường để xem mức giảm thật, verdict và cảnh báo. Hoặc chọn một deal demo ở phía trên.';
+      ? 'Nhập đủ giá sale và giá thị trường để tính giá cuối cùng, mức giảm thật cùng verdict.'
+      : 'Nhập giá sale, phí ship, voucher và giá thị trường để xem giá cuối cùng, mức giảm thật, verdict và cảnh báo. Hoặc chọn một deal demo ở phía trên.';
 
     dom.resultContent.innerHTML =
       '<div class="result-placeholder">' +
@@ -1438,6 +1649,22 @@
           '<span><i class="dot dot-bad" aria-hidden="true"></i> &lt; 10% · Không phải deal</span>' +
         '</div>' +
       '</div>';
+  }
+
+  function renderPriceBreakdown(evaluation) {
+    const note = evaluation.voucherCapped
+      ? 'Voucher lớn hơn giá sale + phí ship nên giá cuối cùng được giữ ở 0đ, không âm. Verdict vẫn so giá cuối cùng với giá thị trường.'
+      : 'Verdict và mức giảm thật được tính từ giá cuối cùng so với giá thị trường.';
+    return '<div class="price-breakdown" aria-label="Cách tính giá cuối cùng">' +
+      '<div class="price-breakdown-title">Cách tính giá cuối cùng</div>' +
+      '<div class="price-breakdown-rows">' +
+        '<div class="price-breakdown-row"><span>Giá sale</span><strong>' + formatVnd(evaluation.salePrice) + '</strong></div>' +
+        '<div class="price-breakdown-row"><span>Phí ship</span><strong>+' + formatVnd(evaluation.shippingFee) + '</strong></div>' +
+        '<div class="price-breakdown-row"><span>Voucher</span><strong>−' + formatVnd(evaluation.voucherDiscount) + '</strong></div>' +
+        '<div class="price-breakdown-row is-total"><span>Giá cuối cùng</span><strong>' + formatVnd(evaluation.finalPrice) + '</strong></div>' +
+      '</div>' +
+      '<p class="price-breakdown-note' + (evaluation.voucherCapped ? ' is-warning' : '') + '">' + escapeHtml(note) + '</p>' +
+    '</div>';
   }
 
   function renderResult(data, evaluation) {
@@ -1455,6 +1682,7 @@
     const productName = data.productName || 'Sản phẩm chưa đặt tên';
     const reason = buildVerdictReason(evaluation);
     const savings = evaluation.savings;
+    const priceBreakdownHtml = renderPriceBreakdown(evaluation);
 
     let savingsText;
     if (savings > 0) {
@@ -1493,7 +1721,7 @@
             '</div>' +
             '<span class="compare-arrow" aria-hidden="true">→</span>' +
             '<div class="compare-item">' +
-              '<span class="compare-label">Theo giá thị trường</span>' +
+              '<span class="compare-label">Theo giá cuối cùng</span>' +
               '<div class="compare-price"><span>' + formatVnd(evaluation.marketPrice) + '</span><em class="compare-tag is-tone">' + evaluation.discountText + '</em></div>' +
               '<div class="compare-bar is-tone"><i style="width:' + trueWidth + '%"></i></div>' +
             '</div>' +
@@ -1502,6 +1730,7 @@
     }
 
     const sourceUrl = parseHttpUrl(data.marketSourceUrl);
+    const sourceDateLabel = formatSourceDate(data.marketSourceDate);
     let sourceOkHtml = '';
     if (sourceUrl && !isShopeeHost(sourceUrl.hostname)) {
       const domain = getDomain(sourceUrl);
@@ -1511,7 +1740,7 @@
         '<div class="source-ok">' +
           '<span class="source-icon" aria-hidden="true">' + icon('shieldCheck', 16) + '</span>' +
           '<div class="source-copy">' +
-            '<span>Nguồn đối chiếu ngoài Shopee</span>' +
+            '<span>Nguồn đối chiếu ngoài Shopee' + (sourceDateLabel ? ' · Ngày nguồn ' + escapeHtml(sourceDateLabel) : '') + '</span>' +
             '<a href="' + escapeHtml(sourceUrl.href) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(sourceLabel) + ' ' + icon('external', 12) + '</a>' +
           '</div>' +
         '</div>';
@@ -1542,13 +1771,14 @@
           '<span class="verdict-badge verdict-badge--' + evaluation.tone + '">' + icon(meta.icon, 14) + ' ' + meta.label + '</span>' +
         '</div>' +
         '<div class="result-hero">' +
-          '<p class="metric-label">Mức giảm thật so với giá thị trường</p>' +
+          '<p class="metric-label">Mức giảm thật — giá cuối cùng so với giá thị trường</p>' +
           '<div class="discount-value">' + evaluation.discountText + '</div>' +
           '<div class="savings-pill">' + icon(savings >= 0 ? 'check' : 'alert', 14) + ' ' + escapeHtml(savingsText) + '</div>' +
         '</div>' +
         '<p class="verdict-reason">' + escapeHtml(reason) + '</p>' +
+        priceBreakdownHtml +
         '<div class="metric-grid">' +
-          '<div class="metric-box"><span>Giá đang bán</span><strong>' + formatVnd(evaluation.salePrice) + '</strong></div>' +
+          '<div class="metric-box"><span>Giá cuối cùng</span><strong>' + formatVnd(evaluation.finalPrice) + '</strong></div>' +
           '<div class="metric-box"><span>Giá thị trường</span><strong>' + formatVnd(evaluation.marketPrice) + '</strong></div>' +
           '<div class="metric-box' + (savings < 0 ? ' is-negative' : '') + '"><span>Tiết kiệm thật</span><strong>' + formatVnd(savings) + '</strong></div>' +
         '</div>' +
@@ -1591,7 +1821,7 @@
     state.composerComment = comment;
 
     if (!evaluation) {
-      dom.postText.textContent = 'Nhập giá sale và giá thị trường để soạn bài đăng Facebook.';
+      dom.postText.textContent = 'Nhập giá sale, phí ship, voucher và giá thị trường để soạn bài đăng Facebook.';
       dom.postText.classList.add('is-empty');
       dom.commentText.textContent = 'Link affiliate sẽ xuất hiện riêng ở bình luận đầu tiên.';
       dom.commentText.classList.add('is-empty');
@@ -1709,7 +1939,7 @@
 
   function handleReadyClick() {
     const data = readForm();
-    const evaluation = evaluateDeal(data.salePrice, data.marketPrice, data.strikePrice);
+    const evaluation = evaluateDeal(data.salePrice, data.marketPrice, data.strikePrice, data.shippingFee, data.voucherDiscount);
     const complete = isChecklistComplete(state.checklist);
     if (!complete || !evaluation) {
       return;
@@ -1840,7 +2070,7 @@
      ------------------------------------------------------------------------ */
 
   function renderHistoryCard(entry) {
-    const evaluation = evaluateDeal(entry.salePrice, entry.marketPrice, entry.strikePrice);
+    const evaluation = evaluateDeal(entry.salePrice, entry.marketPrice, entry.strikePrice, entry.shippingFee, entry.voucherDiscount);
     if (!evaluation) {
       return '';
     }
@@ -1849,6 +2079,10 @@
     const warnings = getWarnings(entry);
     const sourceUrl = parseHttpUrl(entry.marketSourceUrl);
     const sourceRaw = String(entry.marketSourceUrl || '').trim();
+    const sourceDateText = formatSourceDate(entry.marketSourceDate);
+    const sourceDateHtml = sourceDateText
+      ? '<span>Ngày nguồn <b>' + escapeHtml(sourceDateText) + '</b></span>'
+      : '';
     let sourceMeta;
 
     if (sourceUrl && !isShopeeHost(sourceUrl.hostname)) {
@@ -1913,7 +2147,9 @@
       '</div>' +
       '<div class="history-prices">' +
         '<span>Sale <b>' + formatVnd(evaluation.salePrice) + '</b></span>' +
-        '<span class="sep" aria-hidden="true">•</span>' +
+        '<span>+ Ship <b>' + formatVnd(evaluation.shippingFee) + '</b></span>' +
+        '<span>− Voucher <b>' + formatVnd(evaluation.voucherDiscount) + '</b></span>' +
+        '<span class="is-final">= Cuối cùng <b>' + formatVnd(evaluation.finalPrice) + '</b></span>' +
         '<span>Thị trường <b>' + formatVnd(evaluation.marketPrice) + '</b></span>' +
       '</div>' +
       checklistHtml +
@@ -1921,6 +2157,7 @@
       '<div class="history-meta">' +
         '<span title="' + escapeHtml(formatExactDate(entry.updatedAt)) + '">' + icon('clock', 11) + ' ' + escapeHtml(relativeTime(entry.updatedAt)) + '</span>' +
         unitsHtml +
+        sourceDateHtml +
         sourceMeta +
       '</div>' +
       warningHtml +
@@ -1934,7 +2171,7 @@
   function renderHistory() {
     const counts = { 'true-deal': 0, 'normal': 0, 'no-deal': 0 };
     state.history.forEach(function (entry) {
-      const evaluation = evaluateDeal(entry.salePrice, entry.marketPrice, entry.strikePrice);
+      const evaluation = evaluateDeal(entry.salePrice, entry.marketPrice, entry.strikePrice, entry.shippingFee, entry.voucherDiscount);
       if (evaluation) {
         counts[evaluation.verdictKey] += 1;
       }
@@ -1956,7 +2193,7 @@
       if (state.historyFilter === 'all') {
         return true;
       }
-      const evaluation = evaluateDeal(entry.salePrice, entry.marketPrice, entry.strikePrice);
+      const evaluation = evaluateDeal(entry.salePrice, entry.marketPrice, entry.strikePrice, entry.shippingFee, entry.voucherDiscount);
       return evaluation && evaluation.verdictKey === state.historyFilter;
     });
 
@@ -1985,7 +2222,7 @@
 
   function refreshLiveUI(data) {
     const formData = data || readForm();
-    const evaluation = evaluateDeal(formData.salePrice, formData.marketPrice, formData.strikePrice);
+    const evaluation = evaluateDeal(formData.salePrice, formData.marketPrice, formData.strikePrice, formData.shippingFee, formData.voucherDiscount);
     updateContextBanner(formData);
     updateDemoButtons();
     updateSourceHelper(formData);
@@ -2103,22 +2340,28 @@
 
     if (existing) {
       wasReady = Boolean(existing.readyToPost);
-      const previousEvaluation = evaluateDeal(existing.salePrice, existing.marketPrice, existing.strikePrice);
+      const previousEvaluation = evaluateDeal(existing.salePrice, existing.marketPrice, existing.strikePrice, existing.shippingFee, existing.voucherDiscount);
       entry = {
         id: existing.id,
         isDemo: existing.isDemo || demoContext,
         productName: data.productName,
         shopeeUrl: data.shopeeUrl,
         salePrice: data.salePrice,
+        shippingFee: data.shippingFee,
+        voucherDiscount: data.voucherDiscount,
         strikePrice: data.strikePrice,
         marketPrice: data.marketPrice,
         marketSourceUrl: data.marketSourceUrl,
+        marketSourceDate: data.marketSourceDate,
         unitsSold: data.unitsSold,
         createdAt: existing.createdAt,
         updatedAt: now,
         checkCount: (Number(existing.checkCount) || 1) + 1,
         lastCheck: previousEvaluation ? {
           salePrice: existing.salePrice,
+          shippingFee: existing.shippingFee,
+          voucherDiscount: existing.voucherDiscount,
+          finalPrice: previousEvaluation.finalPrice,
           marketPrice: existing.marketPrice,
           strikePrice: existing.strikePrice,
           trueDiscount: previousEvaluation.trueDiscount,
@@ -2138,9 +2381,12 @@
         productName: data.productName,
         shopeeUrl: data.shopeeUrl,
         salePrice: data.salePrice,
+        shippingFee: data.shippingFee,
+        voucherDiscount: data.voucherDiscount,
         strikePrice: data.strikePrice,
         marketPrice: data.marketPrice,
         marketSourceUrl: data.marketSourceUrl,
+        marketSourceDate: data.marketSourceDate,
         unitsSold: data.unitsSold,
         createdAt: now,
         updatedAt: now,
@@ -2387,7 +2633,7 @@
      ------------------------------------------------------------------------ */
 
   function attachCurrencyInputs() {
-    ['salePrice', 'strikePrice', 'marketPrice', 'unitsSold'].forEach(function (key) {
+    ['salePrice', 'shippingFee', 'voucherDiscount', 'strikePrice', 'marketPrice', 'unitsSold'].forEach(function (key) {
       const input = dom[key];
       if (!input) {
         return;
@@ -2537,6 +2783,7 @@
     SEED_KEY: SEED_KEY,
     EXPORT_APP: EXPORT_APP,
     EXPORT_VERSION: EXPORT_VERSION,
+    SOURCE_STALE_DAYS: SOURCE_STALE_DAYS,
     DEMO_DEALS: DEMO_DEALS,
     VERDICT_META: VERDICT_META,
     GOLDEN_WINDOWS: GOLDEN_WINDOWS,
@@ -2558,6 +2805,10 @@
     isShopeeHost: isShopeeHost,
     getDomain: getDomain,
     relativeTime: relativeTime,
+    parseDateOnly: parseDateOnly,
+    dateOnlyOffset: dateOnlyOffset,
+    formatSourceDate: formatSourceDate,
+    getMarketSourceAgeDays: getMarketSourceAgeDays,
     validateData: validateData,
     serializeData: serializeData,
     defaultChecklist: defaultChecklist,
